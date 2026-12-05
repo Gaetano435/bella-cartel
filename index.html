@@ -56,7 +56,7 @@ a{color:inherit}
     <h1>¿Vendes o compras casa?</h1>
     <p class="lead">Elige tu camino. En un minuto sabrás qué podemos hacer por ti.</p>
     <nav class="doors">
-      <a class="door d-sell" href="#vender">
+      <a class="door d-sell" id="toSell" href="vender/">
         <span class="tag">Prioridad hoy</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         <strong>Quiero vender</strong>
@@ -86,25 +86,7 @@ a{color:inherit}
 .stack{display:grid;gap:10px}
 .note{font-size:13.5px;color:var(--soft);margin:12px 0 0;text-align:center}
 </style>
-<section class="sec" id="vender">
-  <div class="wrap">
-    <h2>Es buen momento para vender tu casa.</h2>
-    <p class="intro">Ahora mismo hay muchas personas buscando casa y pocas viviendas en venta. Eso juega a tu favor, si se hace bien.</p>
-    <ul class="points">
-      <li><span class="ic">1</span><div><b>Valoración gratuita y sin compromiso</b><small>Te decimos cuánto vale tu vivienda con datos reales de la zona.</small></div></li>
-      <li><span class="ic">2</span><div><b>Compradores ya filtrados</b><small>Solo enseñamos tu casa a personas que pueden comprar: con dinero o con financiación clara.</small></div></li>
-      <li><span class="ic">3</span><div><b>Una sola persona de principio a fin</b><small>Carolina se ocupa de todo: fotos, vídeo, visitas, negociación y notaría.</small></div></li>
-    </ul>
-    <div class="stack">
-      <a class="btn gold" id="sellWa" href="#" target="_blank" rel="noopener">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.2 1.5z"/></svg>
-        Escribe a Carolina
-      </a>
-      <a class="btn ghost" id="sellTel" href="#">Llamar a Carolina · <span id="telTxt"></span></a>
-    </div>
-    <p class="note">Te responde una persona, no un robot. Sin compromiso.</p>
-  </div>
-</section>
+
 
 <style>
 .wiz{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:8px}
@@ -196,10 +178,8 @@ footer b{font:700 22px "Cormorant Garamond",serif;color:var(--ink);display:block
   const fmtTel = n => '+' + n.slice(0, 2) + ' ' + n.slice(2, 5) + ' ' + n.slice(5, 7) + ' ' + n.slice(7, 9) + ' ' + n.slice(9);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // ----- Vender -----
-  document.getElementById('sellWa').href = wa(CAROLINA, 'Hola Carolina, quiero vender mi vivienda y me gustaría una valoración gratuita (vengo del cartel: ' + srcTxt + '). ¿Cuándo podemos hablar?');
-  document.getElementById('sellTel').href = 'tel:+' + CAROLINA;
-  document.getElementById('telTxt').textContent = fmtTel(CAROLINA);
+  // ----- Vender: página aparte, conservando el bar de origen -----
+  document.getElementById('toSell').href = 'vender/?src=' + encodeURIComponent(srcRaw);
 
   // ----- Comprar: asistente -----
   const S = { pago: '', ayuda: '', tipo: '', zonas: [], zonaTxt: '', pres: '', hab: '', nombre: '', tel: '', ok: false, t0: Date.now() };
