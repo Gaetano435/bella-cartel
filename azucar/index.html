@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azúcar · Carta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre y cálida, como una tarde en La Habana; nada de lujo frío.
+   IDEA: la carta pintada a mano de un bar habanero, con fachada de colores y azulejos.
+   PICTURE: cabecera con sol de atardecer, palmeras y la palabra Azúcar en grande; fotos de platos.
+   COLOUR and TYPE: turquesa colonial dominante, rosa guayaba de apoyo, amarillo mango de acento; Yeseva One + Work Sans.
+   LAYOUT: una columna móvil, categorías fijas arriba al desplazar, precios alineados a la derecha. */
+:root{color-scheme:light dark;--teal:#0c5a5e;--pink:#e8577a;--mango:#f6b93b;--bg:light-dark(#fff8ee,#10282a);--card:light-dark(#ffffff,#163638);--ink:light-dark(#173033,#f5ece0);--soft:light-dark(#5d6f70,#b4c6c4);--line:light-dark(#f0dfc6,#24494b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#f6b93b 0%,#e8577a 48%,#0c5a5e 100%);padding:34px 0 30px}
+.hero .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,90,94,.15),rgba(12,40,42,.75))}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:62%}
+.hero .in{position:relative;z-index:1;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.kick{font:600 14px "Work Sans";letter-spacing:.02em;opacity:.95}
+.hero h1{font-size:clamp(64px,20vw,104px);margin:4px 0 6px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.hero p{margin:0;font-size:16px;max-width:30em;text-shadow:0 1px 10px rgba(12,40,42,.55)}
+.hero .kick,.hero h1{text-shadow:0 2px 12px rgba(12,40,42,.35)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.facts span{font-size:13.5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 11px;border-radius:99px;backdrop-filter:blur(4px)}
+</style>
+<header class="hero">
+  <img class="ph" src="img/hero.jpg" alt="" onerror="this.remove()">
+  <svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="300" cy="120" r="56" fill="#ffd77a" opacity=".85"/>
+    <g fill="#0a4a4d" opacity=".9">
+      <path d="M40 200 C44 150 50 110 62 70 L66 71 C56 112 52 152 50 200Z"/>
+      <path d="M64 70c-20-6-40-2-52 10 18-4 34-4 50-2z M64 70c-6-18-22-30-40-30 14 8 26 18 36 32z M64 70c10-16 30-22 48-16-16 2-30 8-42 18z M64 70c18 0 34 10 42 26-12-10-26-16-42-20z M64 70c-14 10-22 26-22 42 6-14 14-26 26-38z"/>
+      <path d="M352 200 C350 160 346 130 338 100 L342 99 C350 130 356 160 360 200Z"/>
+      <path d="M340 99c-16-6-32-2-42 8 14-3 27-3 40-1z M340 99c-4-15-17-24-32-24 11 6 21 14 29 26z M340 99c9-13 25-17 39-12-13 1-24 6-34 14z M340 99c15 0 27 8 34 21-10-8-21-13-34-16z"/>
+    </g>
+    <path d="M0 200 L0 176 Q100 160 200 172 T400 168 L400 200Z" fill="#0c5a5e"/>
+  </svg>
+  <div class="wrap in">
+    <div class="kick">Bar Restaurante · Cocina cubana · Castellón</div>
+    <h1>Azúcar</h1>
+    <p>Sabor de Cuba en el centro de Castellón: ropa vieja, tostones, mojitos y café cubano.</p>
+    <div class="facts"><span>Carrer de Madrid, 8</span><span>Lunes cerrado</span><span>Reservas: 864 88 82 22</span></div>
+  </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;max-width:620px;margin:0 auto;scrollbar-width:none}
+.nav .scroll::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font:600 14.5px "Work Sans";padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);min-height:40px;display:flex;align-items:center}
+.nav a.on{background:var(--teal);border-color:var(--teal);color:#fff}
+</style>
+<nav class="nav" aria-label="Categorías"><div class="scroll" id="nav"></div></nav>
+
+<style>
+.cat{padding:28px 0 8px}
+.cat h2{font-size:34px;color:var(--teal);display:flex;align-items:baseline;gap:10px}
+:root[data-theme=dark] .cat h2{color:var(--mango)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cat h2{color:var(--mango)}}
+.cat .sub{color:var(--soft);margin:4px 0 14px;font-size:15px}
+.items{display:grid;gap:12px}
+.it{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.it.has{grid-template-columns:92px 1fr auto}
+.it img{width:92px;height:92px;border-radius:14px;object-fit:cover;background:var(--line)}
+.it h3{font:600 17px/1.3 "Work Sans"}
+.it p{margin:3px 0 0;color:var(--soft);font-size:14.5px}
+.pr{font:400 21px "Yeseva One",serif;color:var(--pink);white-space:nowrap}
+.tag{display:inline-block;font:600 11.5px "Work Sans";background:var(--mango);color:#3a2600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.al{margin-top:6px;font-size:12.5px;color:var(--soft)}
+.big{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:12px}
+.big img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.big .tx{padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.big h3{font:400 26px "Yeseva One",serif}
+</style>
+<main class="wrap" id="menu"></main>
+
+<style>
+.note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 0}
+.rev{margin:30px 0 0;background:var(--teal);color:#fff;border-radius:24px;padding:22px 20px;text-align:center}
+.rev h2{font-size:30px;margin-bottom:6px}
+.rev p{margin:0 0 16px;color:#d6ecea}
+.stars{font-size:30px;letter-spacing:4px;color:var(--mango);margin-bottom:8px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font:600 17px "Work Sans";text-decoration:none;background:var(--mango);color:#3a2600}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.info{display:grid;gap:10px;margin:24px 0 0}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.info b{display:block;font:400 20px "Yeseva One",serif;color:var(--teal);margin-bottom:4px}
+:root[data-theme=dark] .info b{color:var(--mango)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .info b{color:var(--mango)}}
+.hrs{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}
+.hrs span:nth-child(even){text-align:right;white-space:nowrap}
+footer{text-align:center;padding:26px 18px 40px;font-size:13px;color:var(--soft)}
+footer a{color:var(--pink);font-weight:600}
+</style>
+<section class="wrap">
+  <p class="note">Precios en euros, IVA incluido. Si tienes alguna alergia o intolerancia, pregúntanos.</p>
+  <div class="rev">
+    <div class="stars" aria-hidden="true">★★★★★</div>
+    <h2>¿Te ha gustado?</h2>
+    <p>Tu opinión en Google nos ayuda muchísimo. Solo te lleva un minuto.</p>
+    <a class="btn" href="https://search.google.com/local/writereview?placeid=ChIJxTh38e3_Xw0RH_k_IPR4Xko" target="_blank" rel="noopener">Dejar una reseña</a>
+  </div>
+  <div class="info">
+    <div><b>Horario</b>
+      <div class="hrs"><span>Lunes</span><span>Cerrado</span><span>Martes a viernes</span><span>8:00 – 24:00</span><span>Sábado y domingo</span><span>10:00 – 24:00</span></div>
+    </div>
+    <div><b>Dónde estamos</b>Carrer de Madrid, 8 · 12003 Castellón de la Plana<br><a href="tel:+34864888222">864 88 82 22</a></div>
+  </div>
+</section>
+<footer>Carta digital creada por <a href="https://gaetano435.github.io/bella-cartel/?src=menu-azucar" target="_blank" rel="noopener">Bella Home</a> · Inmobiliaria en Castellón</footer>
+
+<script>
+{
+  // ===== CARTA (versión de demostración: platos y precios de ejemplo) =====
+  // img: nombre del archivo en la carpeta img/ (si no existe, el plato se muestra sin foto)
+  const CARTA = [
+    { id: 'picar', t: 'Para picar', s: 'Para abrir boca y compartir.', items: [
+      ['Tostones con mojo', 'Plátano verde frito y aplastado, con mojo de ajo y lima.', '5,50', 'tostones.jpg', '', ''],
+      ['Yuca frita', 'Bastones de yuca crujientes con salsa de mojo.', '5,00', 'yuca.jpg', '', ''],
+      ['Croquetas de jamón (6)', 'Caseras, cremosas por dentro.', '6,50', 'croquetas.jpg', '', 'Gluten, lácteos, huevo'],
+      ['Empanadas cubanas (2)', 'Rellenas de picadillo de ternera.', '6,00', 'empanadas.jpg', '', 'Gluten, huevo'],
+      ['Mariquitas', 'Chips finos de plátano macho.', '4,00', '', '', '']
+    ]},
+    { id: 'platos', t: 'Platos cubanos', s: 'Con arroz congrí y plátano maduro frito.', items: [
+      ['Ropa vieja', 'Ternera deshilachada a fuego lento en sofrito criollo de tomate y pimientos.', '12,50', 'ropa-vieja.jpg', 'De la casa', ''],
+      ['Lechón asado', 'Cerdo marinado en mojo de naranja agria y asado lentamente.', '13,50', 'lechon.jpg', '', ''],
+      ['Picadillo a la habanera', 'Carne picada con aceitunas, pasas y especias.', '11,00', 'picadillo.jpg', '', ''],
+      ['Pollo a la plancha', 'Con cebolla pochada y mojo.', '11,50', '', '', ''],
+      ['Arroz congrí', 'Arroz con frijoles negros, como en Cuba.', '4,50', '', '', '']
+    ]},
+    { id: 'bocadillos', t: 'Bocadillos', s: 'En pan cubano tostado.', items: [
+      ['Sándwich cubano', 'Lechón, jamón, queso suizo, pepinillo y mostaza.', '8,50', 'sandwich-cubano.jpg', 'Favorito', 'Gluten, lácteos, mostaza'],
+      ['Pan con lechón', 'Lechón asado con cebolla y mojo.', '7,50', '', '', 'Gluten'],
+      ['Medianoche', 'Pan dulce, jamón, queso y pepinillo.', '7,00', '', '', 'Gluten, lácteos, huevo']
+    ]},
+    { id: 'postres', t: 'Postres', s: 'El final dulce, como manda Azúcar.', items: [
+      ['Flan de coco', 'Casero, con caramelo.', '4,50', 'flan.jpg', '', 'Lácteos, huevo'],
+      ['Tres leches', 'Bizcocho empapado en tres leches con merengue.', '5,00', 'tres-leches.jpg', '', 'Gluten, lácteos, huevo'],
+      ['Arroz con leche', 'Con canela y limón.', '4,00', '', '', 'Lácteos']
+    ]},
+    { id: 'cocteles', t: 'Cócteles', s: 'Con ron cubano.', items: [
+      ['Mojito', 'Ron blanco, hierbabuena, lima, azúcar y soda.', '7,00', 'mojito.jpg', 'Clásico', ''],
+      ['Daiquiri', 'Ron, lima y azúcar, frappé.', '7,00', 'daiquiri.jpg', '', ''],
+      ['Cuba libre', 'Ron, cola y lima.', '6,50', '', '', ''],
+      ['Piña colada', 'Ron, crema de coco y piña.', '7,50', '', '', 'Lácteos'],
+      ['Mojito sin alcohol', 'Todo el frescor, sin ron.', '5,00', '', '', '']
+    ]},
+    { id: 'cafe', t: 'Café y batidos', s: 'Para la mañana o la sobremesa.', items: [
+      ['Café cubano', 'Espresso con espumita de azúcar.', '1,80', 'cafe.jpg', '', ''],
+      ['Cortadito', 'Café con un toque de leche condensada.', '2,00', '', '', 'Lácteos'],
+      ['Batido de mango', 'Mango natural con leche.', '4,00', 'batido.jpg', '', 'Lácteos'],
+      ['Batido de guayaba', 'Guayaba natural con leche.', '4,00', '', '', 'Lácteos']
+    ]}
+  ];
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const img = (f, cls) => f ? '<img ' + (cls ? 'class="' + cls + '" ' : '') + 'src="img/' + esc(f) + '" alt="" loading="lazy" onerror="var p=this.closest(\'.it\');if(p)p.classList.remove(\'has\');this.remove()">' : '';
+
+  document.getElementById('nav').innerHTML = CARTA.map(c => '<a href="#' + c.id + '">' + esc(c.t) + '</a>').join('');
+  document.getElementById('menu').innerHTML = CARTA.map(c =>
+    '<section class="cat" id="' + c.id + '"><h2>' + esc(c.t) + '</h2><p class="sub">' + esc(c.s) + '</p><div class="items">' +
+    c.items.map(([n, d, p, f, tag, al], k) => {
+      const head = '<h3>' + esc(n) + (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') + '</h3><p>' + esc(d) + '</p>' + (al ? '<div class="al">Alérgenos: ' + esc(al) + '</div>' : '');
+      if (k === 0 && f) return '<article class="big">' + img(f) + '<div class="tx"><div>' + head.replace('<h3>', '<h3 style="font:400 26px Yeseva One,serif">') + '</div><div class="pr">' + esc(p) + ' €</div></div></article>';
+      return '<article class="it' + (f ? ' has' : '') + '">' + img(f) + '<div>' + head + '</div><div class="pr">' + esc(p) + ' €</div></article>';
+    }).join('') + '</div></section>').join('');
+
+  // Categoría activa en la barra
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      const on = links.find(a => a.classList.contains('on')); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  document.querySelectorAll('.cat').forEach(s => io.observe(s));
+}
+</script>
+</body>
+</html>
