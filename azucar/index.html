@@ -125,6 +125,12 @@ body{padding-bottom:84px}
 .sheet .help{color:var(--soft);margin:0 0 14px;font-size:15px}
 .line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .qty{display:flex;align-items:center;gap:8px}
+.det{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.grp{font:600 15px "Work Sans";margin:14px 0 8px}
+.opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts2 button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15.5px "Work Sans";cursor:pointer;padding:6px 10px}
+.opts2 button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.big-btn[disabled]{opacity:.5;cursor:default}
 .qty button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 20px "Work Sans";cursor:pointer}
 .tot{display:flex;justify-content:space-between;font:400 24px "Yeseva One",serif;margin:14px 0}
 .sheet textarea{width:100%;min-height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px "Work Sans";padding:10px 12px}
@@ -211,7 +217,7 @@ footer a{color:var(--pink);font-weight:600}
       ['Empanadas cubanas (2)', 'Rellenas de picadillo de ternera.', '6,00', 'empanadas.jpg', '', 'Gluten, huevo'],
       ['Mariquitas', 'Chips finos de plátano macho.', '4,00', 'mariquitas.jpg', '', '']
     ]},
-    { id: 'platos', t: 'Platos cubanos', s: 'Con arroz congrí y plátano maduro frito.', items: [
+    { id: 'platos', t: 'Platos cubanos', s: 'Platos combinados: eliges acompañamiento, arroz y ensalada o verduras.', items: [
       ['Ropa vieja', 'Ternera deshilachada a fuego lento en sofrito criollo de tomate y pimientos.', '12,50', 'ropa-vieja.jpg', 'De la casa', ''],
       ['Lechón asado', 'Cerdo marinado en mojo de naranja agria y asado lentamente.', '13,50', 'lechon.jpg', '', ''],
       ['Picadillo a la habanera', 'Carne picada con aceitunas, pasas y especias.', '11,00', 'picadillo.jpg', '', ''],
@@ -243,6 +249,7 @@ footer a{color:var(--pink);font-weight:600}
     ]}
   ];
 
+  const COMBOS = new Set(['Ropa vieja', 'Lechón asado', 'Picadillo a la habanera', 'Pollo a la plancha']);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICON = {
     picar: '<svg viewBox="0 0 64 64" fill="none" stroke="#3a2600" stroke-width="3" stroke-linecap="round"><ellipse cx="32" cy="40" rx="24" ry="10" fill="#fff8ee"/><circle cx="22" cy="36" r="7" fill="#f6d36b"/><circle cx="36" cy="33" r="7" fill="#f6d36b"/><circle cx="44" cy="40" r="6" fill="#f6d36b"/><path d="M14 16c6 2 9 8 8 14"/></svg>',
@@ -261,7 +268,7 @@ footer a{color:var(--pink);font-weight:600}
     '<section class="cat" id="' + c.id + '"><h2>' + esc(c.t) + '</h2><p class="sub">' + esc(c.s) + '</p><div class="items">' +
     c.items.map(([n, d, p, f, tag, al]) => {
       const head = '<h3>' + esc(n) + (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') + '</h3><p>' + esc(d) + '</p>' + (al ? '<div class="al">Alérgenos: ' + esc(al) + '</div>' : '');
-      return '<article class="it">' + thumb(f, c.id) + '<div>' + head + '</div><div class="side"><div class="pr">' + esc(p) + ' €</div><button class="add" type="button" data-add="' + esc(n) + '" data-p="' + esc(p) + '" aria-label="Añadir ' + esc(n) + '">+</button></div></article>';
+      return '<article class="it">' + thumb(f, c.id) + '<div>' + head + '</div><div class="side"><div class="pr">' + esc(p) + ' €</div><button class="add" type="button" data-add="' + esc(n) + '" data-p="' + esc(p) + '"' + (COMBOS.has(n) ? ' data-combo="1"' : '') + ' aria-label="Añadir ' + esc(n) + '">+</button></div></article>';
     }).join('') + '</div></section>').join('');
 
   bar.addEventListener('click', e => {
@@ -286,6 +293,8 @@ footer a{color:var(--pink);font-weight:600}
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
 
   // ===== PEDIDOS DESDE LA MESA (DEMOSTRACIÓN: no se envía nada) =====
+  // Platos combinados: una opción de cada grupo
+  const OPC = [['Acompañamiento', ['Tostones', 'Yuca']], ['Arroz', ['Arroz blanco', 'Arroz moro (con frijoles negros)']], ['Guarnición', ['Ensalada', 'Verduras']]];
   const mesa = (new URLSearchParams(location.search).get('mesa') || '').replace(/\D/g, '').slice(0, 3) || '5';
   const mesaEl = document.getElementById('mesa'); mesaEl.textContent = 'Mesa ' + mesa; mesaEl.hidden = false;
   document.querySelector('.hero').appendChild(mesaEl);
@@ -298,6 +307,7 @@ footer a{color:var(--pink);font-weight:600}
   const openSheet = h => { sheet.innerHTML = h; sheetbg.hidden = false; document.body.style.overflow = 'hidden'; };
   const closeSheet = () => { sheetbg.hidden = true; document.body.style.overflow = ''; };
   sheetbg.addEventListener('click', e => { if (e.target === sheetbg) closeSheet(); });
+  sheet.addEventListener('input', e => { if (e.target.id === 'nota') cartNota = e.target.value; });
   const total = () => [...cart.values()].reduce((a, x) => a + x.q * x.p, 0);
   const count = () => [...cart.values()].reduce((a, x) => a + x.q, 0);
   const updDock = () => { document.getElementById('cartN').textContent = count(); document.getElementById('cartT').textContent = eur(total()); };
@@ -306,17 +316,27 @@ footer a{color:var(--pink);font-weight:600}
 
   document.getElementById('menu').addEventListener('click', e => {
     const b = e.target.closest('.add'); if (!b) return;
-    const k = b.dataset.add; const x = cart.get(k) || { q: 0, p: num(b.dataset.p) };
-    x.q++; cart.set(k, x); updDock();
-    b.classList.add('ok'); b.textContent = '✓'; setTimeout(() => { b.classList.remove('ok'); b.textContent = '+'; }, 700);
+    if (b.dataset.combo) { combo = { n: b.dataset.add, p: num(b.dataset.p), sel: [null, null, null], nota: '', btn: b }; return verCombo(); }
+    addCart(b.dataset.add, '', num(b.dataset.p));
+    okBtn(b);
   });
+  const okBtn = b => { b.classList.add('ok'); b.textContent = '✓'; setTimeout(() => { b.classList.remove('ok'); b.textContent = '+'; }, 700); };
+  function addCart(n, d, p) { const k = n + '|' + d; const x = cart.get(k) || { n, d, q: 0, p }; x.q++; cart.set(k, x); updDock(); }
+  let combo = null, cartNota = '';
+  function verCombo() {
+    const c = combo, listo = c.sel.every(x => x !== null);
+    openSheet('<h3>' + esc(c.n) + '</h3><p class="help">Plato combinado: elige una opción de cada grupo.</p>' +
+      OPC.map(([g, ops], gi) => '<p class="grp">' + (gi + 1) + '. ' + g + '</p><div class="opts2">' + ops.map((o, oi) => '<button type="button" data-cg="' + gi + '" data-co="' + oi + '" aria-pressed="' + (c.sel[gi] === oi) + '">' + esc(o) + '</button>').join('') + '</div>').join('') +
+      '<label for="cnota" class="grp" style="display:block">Nota para este plato <span style="font-weight:400;color:var(--soft)">(opcional)</span></label><textarea id="cnota" maxlength="80" placeholder="Ej.: carne bien hecha, sin cebolla…">' + esc(c.nota) + '</textarea>' +
+      '<button class="big-btn go" type="button" id="cadd"' + (listo ? '' : ' disabled') + '>' + (listo ? 'Añadir al pedido · ' + eur(c.p) : 'Elige una opción de cada grupo') + '</button><button class="big-btn alt" type="button" data-x>Cancelar</button>');
+  }
 
   function showCart() {
     if (!cart.size) return openSheet('<h3>Tu pedido está vacío</h3><p class="help">Pulsa <b>+</b> junto a los platos y bebidas que quieras y luego envíalo desde aquí. La camarera lo recibe en su móvil.</p><button class="big-btn alt" type="button" data-x>Ver la carta</button>');
     openSheet('<h3>Mi pedido · Mesa ' + mesa + '</h3><p class="help">Revisa y envíalo: llega directamente al móvil de la camarera.</p>' +
-      [...cart].map(([k, x]) => '<div class="line"><div>' + esc(k) + '</div><div class="qty"><button type="button" data-m="' + esc(k) + '" aria-label="Quitar uno">−</button><span>' + x.q + '</span><button type="button" data-pl="' + esc(k) + '" aria-label="Añadir uno">+</button></div><div class="pr" style="font-size:18px">' + eur(x.q * x.p) + '</div></div>').join('') +
+      [...cart].map(([k, x]) => '<div class="line"><div>' + esc(x.n) + (x.d ? '<small class="det">' + esc(x.d) + '</small>' : '') + '</div><div class="qty"><button type="button" data-m="' + esc(k) + '" aria-label="Quitar uno">−</button><span>' + x.q + '</span><button type="button" data-pl="' + esc(k) + '" aria-label="Añadir uno">+</button></div><div class="pr" style="font-size:18px">' + eur(x.q * x.p) + '</div></div>').join('') +
       '<div class="tot"><span>Total</span><span>' + eur(total()) + '</span></div>' +
-      '<label for="nota" style="font-weight:600;font-size:15px">¿Algo que debamos saber?</label><textarea id="nota" maxlength="140" placeholder="Ej.: sin cebolla, el café al final…"></textarea>' +
+      '<label for="nota" style="font-weight:600;font-size:15px">¿Algo que debamos saber?</label><textarea id="nota" maxlength="140" placeholder="Ej.: sin cebolla, el café al final…">' + esc(cartNota) + '</textarea>' +
       '<button class="big-btn go" type="button" id="send">Enviar pedido a la camarera</button><button class="big-btn alt" type="button" data-x>Seguir mirando</button>' +
       '<p class="demo">Modo demostración: el pedido no se envía de verdad.</p>');
   }
@@ -324,12 +344,19 @@ footer a{color:var(--pink);font-weight:600}
   sheet.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-x')) return closeSheet();
+    if (b.dataset.cg) { combo.nota = (document.getElementById('cnota') || {}).value || combo.nota; combo.sel[Number(b.dataset.cg)] = Number(b.dataset.co); return verCombo(); }
+    if (b.id === 'cadd') {
+      const nota = (document.getElementById('cnota').value || '').trim().slice(0, 80);
+      const d = combo.sel.map((oi, gi) => OPC[gi][1][oi]).join(' · ') + (nota ? ' · Nota: ' + nota : '');
+      addCart(combo.n, d, combo.p); okBtn(combo.btn); combo = null; return closeSheet();
+    }
     if (b.dataset.m) { const x = cart.get(b.dataset.m); if (--x.q <= 0) cart.delete(b.dataset.m); updDock(); return showCart(); }
     if (b.dataset.pl) { cart.get(b.dataset.pl).q++; updDock(); return showCart(); }
     if (b.id === 'send') {
       const nota = (document.getElementById('nota').value || '').trim().slice(0, 140);
-      const lista = [...cart].map(([k, x]) => x.q + ' × ' + esc(k)).join('<br>');
-      avisa({ tipo: 'pedido', mesa, nota, items: [...cart].map(([k, x]) => [k, x.q, x.p]) });
+      const lista = [...cart].map(([k, x]) => x.q + ' × ' + esc(x.n) + (x.d ? '<br><small style="color:#555">&nbsp;&nbsp;↳ ' + esc(x.d) + '</small>' : '')).join('<br>');
+      avisa({ tipo: 'pedido', mesa, nota, items: [...cart].map(([k, x]) => [x.n, x.q, x.p, x.d]) });
+      cartNota = '';
       const t = eur(total()); cart.clear(); updDock();
       return openSheet('<div class="done"><div class="ok">✅</div><h3>¡Pedido enviado!</h3><p class="help">La camarera ya lo tiene. Enseguida os lo traemos a la mesa ' + mesa + '.</p></div>' +
         phone('<b style="color:#111;font-size:15px">🍽️ Nuevo pedido · Mesa ' + mesa + ' · ' + hora() + '</b>' + lista + (nota ? '<br><i>Nota: ' + esc(nota) + '</i>' : '') + '<br><b style="color:#111;margin-top:6px">Total: ' + t + '</b>') +

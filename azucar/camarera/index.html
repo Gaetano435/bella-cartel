@@ -156,6 +156,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
 .mpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .mpick button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "Work Sans";cursor:pointer}
 .mpick button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.det{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.kit .det{font-size:16px;color:var(--ink);font-weight:500}
+.combo{margin-top:10px;padding:10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+.cg{display:grid;grid-template-columns:110px 1fr 1fr;gap:6px;align-items:center;margin-top:6px}
+.cg span{font-size:13.5px;color:var(--soft)}
+.cg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "Work Sans";cursor:pointer;padding:4px}
+.cg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+#pnota{width:100%;margin-top:8px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Work Sans";padding:0 10px}
+.ta{width:100%;margin-top:12px;min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px "Work Sans";padding:10px}
 .warn{background:#ffe0e6;color:#8a1030;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
 </style>
   <section id="mesas" hidden>
@@ -169,8 +178,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
 {
   // ===== DEMOSTRACIÓN: pedidos simulados, sin base de datos =====
   const CARTA = [['Tostones con mojo', 5.5], ['Yuca frita', 5], ['Croquetas de jamón (6)', 6.5], ['Empanadas cubanas (2)', 6], ['Ropa vieja', 12.5], ['Lechón asado', 13.5],
-    ['Picadillo a la habanera', 11], ['Sándwich cubano', 8.5], ['Flan de coco', 4.5], ['Tres leches', 5], ['Mojito', 7], ['Daiquiri', 7], ['Cuba libre', 6.5], ['Café cubano', 1.8], ['Batido de mango', 4], ['Cerveza Cristal', 3]];
+    ['Picadillo a la habanera', 11], ['Pollo a la plancha', 11.5], ['Sándwich cubano', 8.5], ['Flan de coco', 4.5], ['Tres leches', 5], ['Mojito', 7], ['Daiquiri', 7], ['Cuba libre', 6.5], ['Café cubano', 1.8], ['Batido de mango', 4], ['Cerveza Cristal', 3]];
   const EQUIPO = ['Ana', 'Luis', 'Marta'];
+  // Platos combinados: una opción de cada grupo
+  const COMBOS = new Set(['Ropa vieja', 'Lechón asado', 'Picadillo a la habanera', 'Pollo a la plancha']);
+  const OPC = [['Acompañamiento', ['Tostones', 'Yuca']], ['Arroz', ['Arroz blanco', 'Arroz moro (con frijoles negros)']], ['Guarnición', ['Ensalada', 'Verduras']]];
+  const randOpc = () => OPC.map(([, o]) => o[Math.floor(Math.random() * o.length)]).join(' · ');
+  // líneas: [nombre, cantidad, precio, detalle]
+  const sameLine = (a, n, d) => a[0] === n && (a[3] || '') === (d || '');
+  function randItems() {
+    const items = []; const k = 1 + rnd(3);
+    for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const d = COMBOS.has(n) ? randOpc() : ''; const q = COMBOS.has(n) ? 1 : 1 + rnd(2); const e = items.find(x => sameLine(x, n, d)); e ? e[1] += q : items.push([n, q, p, d]); }
+    return items;
+  }
   const NOTAS = ['', '', '', 'Sin cebolla, por favor', 'El café al final', 'Uno de los mojitos sin alcohol', 'Para compartir'];
   const MOTIVOS = ['Quiero pedir', 'La cuenta, por favor', 'Necesito ayuda'];
   const NMESAS = 12;
@@ -191,9 +211,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
   let tt = null;
   function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 3500); }
   function simPedido() {
-    const mesa = 1 + rnd(NMESAS); const items = []; const k = 1 + rnd(3);
-    for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
-    llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
+    llegaPedido(1 + rnd(NMESAS), randItems(), NOTAS[rnd(NOTAS.length)]);
   }
 
   // ----- sonido y vibración -----
@@ -232,9 +250,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
   function simular() {
     const mesa = 1 + rnd(NMESAS);
     if (Math.random() < 0.72) {
-      const items = []; const k = 1 + rnd(3);
-      for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
-      llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
+      llegaPedido(mesa, randItems(), NOTAS[rnd(NOTAS.length)]);
     } else llegaLlamada(mesa, MOTIVOS[rnd(MOTIVOS.length)]);
     if (auto) later(simular, 60000 + rnd(30000));
   }
@@ -243,13 +259,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     bc.onmessage = ({ data }) => {
       if (!activo || !data) return;
       const mesa = Math.min(NMESAS, Math.max(1, Number(data.mesa) || 1));
-      if (data.tipo === 'pedido' && Array.isArray(data.items)) llegaPedido(mesa, data.items.slice(0, 30).map(x => [String(x[0]).slice(0, 60), Number(x[1]) || 1, Number(x[2]) || 0]), String(data.nota || '').slice(0, 140));
+      if (data.tipo === 'pedido' && Array.isArray(data.items)) llegaPedido(mesa, data.items.slice(0, 30).map(x => [String(x[0]).slice(0, 60), Number(x[1]) || 1, Number(x[2]) || 0, String(x[3] || '').slice(0, 160)]), String(data.nota || '').slice(0, 140));
       if (data.tipo === 'llamada') llegaLlamada(mesa, String(data.motivo || 'Te llama').slice(0, 40));
     };
   } catch (e) {}
 
   // ----- pintar -----
-  const lineas = p => '<ul class="ol">' + p.items.map(([n, q, pr]) => '<li><span><b>' + q + ' ×</b> ' + esc(n) + '</span><span>' + eur(q * pr) + '</span></li>').join('') + '</ul>' + (p.nota ? '<p class="nota">📝 ' + esc(p.nota) + '</p>' : '');
+  const lineas = p => '<ul class="ol">' + p.items.map(([n, q, pr, d]) => '<li><span><b>' + q + ' ×</b> ' + esc(n) + (d ? '<small class="det">↳ ' + esc(d) + '</small>' : '') + '</span><span>' + eur(q * pr) + '</span></li>').join('') + '</ul>' + (p.nota ? '<p class="nota">📝 ' + esc(p.nota) + '</p>' : '');
   const chips = p => '<div class="chips"><span class="chip c-' + p.estado + '">' + EST[p.estado] + '</span>' + (p.tomado ? '<span class="chip c-who">📝 Tomado por ' + esc(p.tomado) + '</span>' : '<span class="chip c-who">📱 Desde la mesa</span>') + (p.estado === 'servido' && p.quien ? '<span class="chip c-who">Servido por ' + esc(p.quien) + '</span>' : '') + (p.mod ? '<span class="chip c-mod">✏️ Modificado por ' + esc(p.mod) + '</span>' : '') + '</div>';
 
   const seen = new Set();
@@ -315,7 +331,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
   const close = () => { sheetbg.hidden = true; };
   function verMesa(n) {
     const ps = cuenta(n), l = S.llama[n - 1];
-    const all = {}; ps.forEach(p => p.items.forEach(([it, q, pr]) => { all[it] = all[it] || [0, pr]; all[it][0] += q; }));
+    const all = {}; ps.forEach(p => p.items.forEach(([it, q, pr]) => { all[it] = all[it] || [0, pr]; all[it][0] += q; }));   // la cuenta agrupa por plato
     open('<h3>Mesa ' + n + '</h3>' + (l ? '<p class="warn">🔔 ' + esc(l) + '</p>' : '') +
       (ps.length ? '<ul class="ol">' + Object.entries(all).map(([it, [q, pr]]) => '<li><span><b>' + q + ' ×</b> ' + esc(it) + '</span><span>' + eur(q * pr) + '</span></li>').join('') + '</ul><div class="tot"><span>Total cuenta</span><span>' + eur(totalMesa(n)) + '</span></div>'
         : '<p class="demo" style="text-align:left">Mesa libre: todavía no ha pedido nada.</p>') +
@@ -330,11 +346,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
       ? '<h3>Tomar pedido</h3><p class="sec-t" style="margin:0 0 6px">Mesa</p><div class="mpick">' + [...Array(NMESAS).keys()].map(i => '<button type="button" data-emesa="' + (i + 1) + '" aria-pressed="' + (p.mesa === i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>' + (p.items.length ? '' : '<p class="demo" style="text-align:left">Añade los platos y bebidas con el desplegable de abajo.</p>')
       : '<h3>Modificar · Mesa ' + p.mesa + '</h3>' + (p.estado === 'nuevo' ? '<p class="warn">La cocina ya lo tiene: al guardar le llega el cambio marcado.</p>' : '');
     open(head +
-      p.items.map(([n, q], i) => '<div class="ed"><span>' + esc(n) + '</span><div class="qty"><button data-em="' + i + '" aria-label="Quitar uno">−</button><b>' + q + '</b><button data-ep="' + i + '" aria-label="Añadir uno">+</button></div></div>').join('') +
-      '<div class="addrow"><select id="addSel" aria-label="Añadir plato">' + CARTA.map(([n, pr], i) => '<option value="' + i + '"' + (i === (edit.sel || 0) ? ' selected' : '') + '>' + esc(n) + ' · ' + eur(pr) + '</option>').join('') + '</select><button class="btn b-ghost" data-eadd>Añadir</button></div>' +
-      (p.nuevo ? '<textarea id="enota" maxlength="140" placeholder="Nota para cocina (opcional)" style="width:100%;margin-top:12px;min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Work Sans;padding:10px">' + esc(p.nota || '') + '</textarea>' : '') +
+      p.items.map(([n, q, , d], i) => '<div class="ed"><span>' + esc(n) + (d ? '<small class="det">↳ ' + esc(d) + '</small>' : '') + '</span><div class="qty"><button data-em="' + i + '" aria-label="Quitar uno">−</button><b>' + q + '</b><button data-ep="' + i + '" aria-label="Añadir uno">+</button></div></div>').join('') +
+      '<div class="addrow"><select id="addSel" aria-label="Añadir plato">' + CARTA.map(([n, pr], i) => '<option value="' + i + '"' + (i === (edit.sel || 0) ? ' selected' : '') + '>' + esc(n) + ' · ' + eur(pr) + '</option>').join('') + '</select><button class="btn b-ghost" data-eadd' + (comboSel() && !(edit.opc && edit.opc.every(x => x != null)) ? ' disabled' : '') + '>Añadir</button></div>' +
+      (comboSel() ? '<div class="combo"><p class="sec-t" style="margin:0 0 4px">Plato combinado: una opción de cada grupo</p>' + OPC.map(([g, ops], gi) => '<div class="cg"><span>' + g + '</span>' + ops.map((o, oi) => '<button type="button" data-cg="' + gi + '" data-co="' + oi + '" aria-pressed="' + ((edit.opc || [])[gi] === oi) + '">' + esc(o) + '</button>').join('') + '</div>').join('') + '<input id="pnota" maxlength="80" placeholder="Nota para este plato (opcional)" value="' + esc(edit.pnota || '') + '"></div>' : '') +
+      '<textarea id="enota" class="ta" maxlength="140" placeholder="Nota para cocina sobre todo el pedido (opcional)">' + esc(p.nota || '') + '</textarea>' +
       '<div class="tot"><span>Total</span><span>' + eur(totalPed(p)) + '</span></div><button class="btn b-teal" data-esave' + (p.nuevo && (!p.mesa || !p.items.length) ? ' disabled' : '') + '>' + (p.nuevo ? 'Enviar a cocina' : 'Guardar cambios') + '</button><button class="btn b-ghost" data-x>Cancelar</button>');
   }
+  function comboSel() { return COMBOS.has(CARTA[edit.sel || 0][0]); }
   function finTurno(confirmado) {
     const abiertas = [...Array(NMESAS).keys()].filter(i => cuenta(i + 1).length).map(i => i + 1);
     const pend = S.pedidos.filter(p => p.estado !== 'servido').length;
@@ -384,19 +402,25 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     if (b.dataset.atend) { const n = Number(b.dataset.atend); S.llama[n - 1] = ''; S.llamadas.forEach(c => { if (c.mesa === n && !c.done) { c.done = true; c.quien = yo; } }); render(); return verMesa(n); }
     if (b.dataset.cobra) { const n = Number(b.dataset.cobra); S.cobrado += totalMesa(n); S.mesasCobradas++; cuenta(n).forEach(p => { p.cobrado = true; if (p.estado !== 'servido') { p.estado = 'servido'; p.cobradoSolo = true; } }); S.llama[n - 1] = ''; render(); return close(); }
     if (b.dataset.mod) { const p = P(b.dataset.mod); if (!p) return; edit = { ...p, items: p.items.map(x => [...x]), ref: p }; return verEdit(); }
-    if ((b.dataset.em || b.dataset.ep || b.hasAttribute('data-eadd')) && edit && edit.nuevo && $('enota')) edit.nota = $('enota').value;
+    if (edit && $('enota') && !sheetbg.hidden) { edit.nota = $('enota').value; if ($('pnota')) edit.pnota = $('pnota').value; }
+    if (b.dataset.cg) { edit.opc = edit.opc || [null, null, null]; edit.opc[Number(b.dataset.cg)] = Number(b.dataset.co); return verEdit(); }
     if (b.dataset.em) { const i = Number(b.dataset.em); if (--edit.items[i][1] <= 0) edit.items.splice(i, 1); return verEdit(); }
     if (b.dataset.ep) { edit.items[Number(b.dataset.ep)][1]++; return verEdit(); }
-    if (b.hasAttribute('data-eadd')) { edit.sel = Number($('addSel').value); const [n, pr] = CARTA[edit.sel]; const x = edit.items.find(y => y[0] === n); x ? x[1]++ : edit.items.push([n, 1, pr]); return verEdit(); }
+    if (b.hasAttribute('data-eadd')) { edit.sel = Number($('addSel').value); const [n, pr] = CARTA[edit.sel];
+      const pn = (edit.pnota || '').trim().slice(0, 80);
+      const d = COMBOS.has(n) ? edit.opc.map((oi, gi) => OPC[gi][1][oi]).join(' · ') + (pn ? ' · Nota: ' + pn : '') : '';
+      edit.opc = null; edit.pnota = '';
+      const x = edit.items.find(y => sameLine(y, n, d)); x ? x[1]++ : edit.items.push([n, 1, pr, d]); return verEdit(); }
     if (b.hasAttribute('data-esave')) {
       if (edit.nuevo) { const nota = (($('enota') || {}).value || '').trim().slice(0, 140); const m = edit.mesa, it = edit.items; edit = null; close(); llegaPedido(m, it, nota, yo); return; }
-      const p = edit.ref; p.items = edit.items; p.mod = yo; if (!p.items.length) p.estado = 'servido'; close(); return render();
+      const p = edit.ref; p.items = edit.items; p.nota = (($('enota') || {}).value || '').trim().slice(0, 140); p.mod = yo; if (!p.items.length) p.estado = 'servido'; close(); return render();
     }
     if (b.id === 'endBtn') return finTurno(false);
     if (b.hasAttribute('data-endok')) return finTurno(true);
     if (b.hasAttribute('data-x')) return close();
   });
   sheetbg.addEventListener('click', e => { if (e.target === sheetbg) close(); });
+  sheet.addEventListener('change', e => { if (e.target.id === 'addSel' && edit) { edit.nota = ($('enota') || {}).value || edit.nota; edit.sel = Number(e.target.value); edit.opc = null; verEdit(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 }
 </script>
