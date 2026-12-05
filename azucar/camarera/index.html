@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c5a5e">
-<title>Azúcar · Camarera</title>
+<title>Azúcar · Sala y cocina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: herramienta de trabajo en plena hora punta: clara, grande, sin adornos.
-   IDEA: la libreta de comandas de la camarera, convertida en pantalla que avisa sola.
-   PICTURE: tarjetas de pedido que entran arriba con sonido, y el plano de mesas con su estado.
-   COLOUR and TYPE: turquesa Azúcar, rojo para avisos, mango para lo pendiente; Yeseva One + Work Sans.
-   LAYOUT: una columna, pestañas Pedidos / Mesas, botones de 48 px para usar con una mano. */
-:root{color-scheme:light dark;--teal:#0c5a5e;--red:#cf142b;--mango:#f6b93b;--bg:light-dark(#f4f1ea,#0d2224);--card:light-dark(#fff,#163638);--ink:light-dark(#173033,#f5ece0);--soft:light-dark(#5d6f70,#b4c6c4);--line:light-dark(#e6dccb,#24494b);--ok:#1f9d55}
+   IDEA: la libreta de comandas compartida entre sala y cocina, que avisa sola.
+   PICTURE: tarjetas de pedido con su estado (nuevo, en cocina, listo, servido) y el plano de mesas.
+   COLOUR and TYPE: turquesa Azúcar, rojo para avisos, mango para lo pendiente, verde para listo; Yeseva One + Work Sans.
+   LAYOUT: una columna, botones de 48 px para una mano; la misma app sirve a camareros y cocina. */
+:root{color-scheme:light dark;--teal:#0c5a5e;--red:#cf142b;--mango:#f6b93b;--bg:light-dark(#f4f1ea,#0d2224);--card:light-dark(#fff,#163638);--ink:light-dark(#173033,#f5ece0);--soft:light-dark(#5d6f70,#b4c6c4);--line:light-dark(#e6dccb,#24494b);--ok:#1f9d55;--warm:light-dark(#fff3d6,#3a3010)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Work Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
-button{font-family:inherit}
-button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+button,select{font-family:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 .wrap{max-width:620px;margin:0 auto;padding:0 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -29,72 +29,91 @@ button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 
 <style>
 .top{position:sticky;top:0;z-index:10;background:var(--teal);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;padding-bottom:12px}
-.top h1{font-size:24px}
+.top.k{background:#3b2414}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;padding-bottom:10px}
+.top h1{font-size:23px}
 .top small{display:block;font:500 13px "Work Sans";opacity:.85}
-.live{display:flex;align-items:center;gap:7px;font:600 13px "Work Sans";background:rgba(255,255,255,.15);padding:6px 11px;border-radius:99px;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 0 rgba(124,252,154,.7);animation:pulse 1.6s infinite}
-.live.off .dot{background:#bbb;animation:none}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(124,252,154,0)}}
+.who{display:flex;align-items:center;gap:6px}
+.who select{min-height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 14.5px "Work Sans";padding:0 8px}
+.who select option{color:#173033}
+.end{min-height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 14px "Work Sans";padding:0 10px;cursor:pointer;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 10px;max-width:620px;margin:0 auto}
 .tabs button{min-height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 15.5px "Work Sans";cursor:pointer}
 .tabs button[aria-selected=true]{background:#fff;color:var(--teal)}
 .badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;margin-left:6px}
 </style>
-<header class="top">
+<header class="top" id="top">
   <div class="wrap">
-    <div><h1>Azúcar · Camarera</h1><small id="sub">Turno sin empezar</small></div>
-    <div class="live off" id="live"><span class="dot"></span><span id="liveTx">En pausa</span></div>
+    <div><h1 id="ttl">Azúcar · Turno</h1><small id="sub">Turno sin empezar</small></div>
+    <div class="who" id="whoBox" hidden>
+      <label for="who" class="sr" style="position:absolute;left:-9999px">Soy</label>
+      <select id="who"></select>
+      <button class="end" id="endBtn" type="button">Fin de turno</button>
+    </div>
   </div>
-  <div class="tabs" role="tablist">
+  <div class="tabs" id="tabs" role="tablist" hidden>
     <button role="tab" aria-selected="true" data-tab="pedidos">Pedidos<span class="badge" id="bP" hidden></span></button>
     <button role="tab" aria-selected="false" data-tab="mesas">Mesas<span class="badge" id="bM" hidden></span></button>
   </div>
 </header>
 
 <style>
-.start{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}
-.start h2{font-size:28px;margin-bottom:6px}
-.start p{color:var(--soft);margin:0 0 14px}
+.start{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.start h2{font-size:28px;margin-bottom:6px;text-align:center}
+.start p{color:var(--soft);margin:0 0 14px;text-align:center}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pick button{min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px "Work Sans";cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.pick .kit[aria-pressed=true]{background:#3b2414;border-color:#3b2414}
 .btn{min-height:54px;width:100%;border-radius:16px;border:0;font:600 17px "Work Sans";cursor:pointer}
-.b-teal{background:var(--teal);color:#fff}.b-ok{background:var(--ok);color:#fff}.b-red{background:var(--red);color:#fff}.b-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+.b-teal{background:var(--teal);color:#fff}.b-ok{background:var(--ok);color:#fff}.b-red{background:var(--red);color:#fff}.b-mango{background:var(--mango);color:#3a2600}.b-brown{background:#3b2414;color:#fff}
+.b-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .demo{font-size:12.5px;color:var(--soft);text-align:center;margin:10px 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .stats b{display:block;font:400 24px "Yeseva One",serif;color:var(--teal)}
 .stats span{font-size:12.5px;color:var(--soft)}
-:root[data-theme=dark] .stats b{color:var(--mango)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stats b{color:var(--mango)}}
 </style>
 <main class="wrap">
   <section class="start" id="start">
-    <h2>¿Empezamos el turno?</h2>
-    <p>Activa el sonido: cada pedido o llamada de una mesa suena y vibra en este móvil.</p>
-    <button class="btn b-teal" id="go" type="button">Empezar turno</button>
+    <h2>Empezar turno</h2>
+    <p>Todo el equipo usa esta misma app. Elige quién eres: los pedidos llegan a todos y el primero que pulsa «Lo atiendo yo» se lo queda.</p>
+    <div class="pick" id="pick"></div>
+    <button class="btn b-teal" id="go" type="button" disabled>Empezar turno</button>
     <p class="demo">Modo demostración: los pedidos son simulados. Si abres la carta en otra pestaña de este mismo móvil y envías un pedido, también llega aquí.</p>
   </section>
-  <div class="stats" id="stats" hidden><div><b id="sP">0</b><span>pedidos</span></div><div><b id="sM">0</b><span>mesas abiertas</span></div><div><b id="sC">0 €</b><span>en mesas</span></div></div>
+
+  <section id="closed" hidden></section>
+
+  <div class="stats" id="stats" hidden></div>
 
 <style>
 .feed{display:grid;gap:12px;margin-bottom:30px}
-.ord{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mango);border-radius:18px;padding:14px;animation:in .35s ease}
-.ord.call{border-left-color:var(--red)}
-.ord.done{opacity:.55;border-left-color:var(--ok)}
+.sec-t{font:600 14px "Work Sans";color:var(--soft);margin:6px 2px 0}
+.ord{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mango);border-radius:18px;padding:14px}
+.ord.fresh{animation:in .35s ease}
+.ord.st-cocina{border-left-color:#a0612e}.ord.st-listo{border-left-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}.ord.st-servido{opacity:.55;border-left-color:var(--line)}
+.ord.call{border-left-color:var(--red)}.ord.call.done{opacity:.55}
 @keyframes in{from{transform:translateY(-12px);opacity:0}}
-.oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
 .oh h3{font-size:24px}
 .oh time{font-size:14px;color:var(--soft);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chip{font:600 12.5px "Work Sans";padding:3px 9px;border-radius:99px;background:var(--warm)}
+.chip.c-cocina{background:#f1dcc8;color:#5a2e0c}.chip.c-listo{background:var(--ok);color:#fff}.chip.c-servido{background:var(--line)}.chip.c-who{background:#d9eeec;color:#0c5a5e}.chip.c-mod{background:#ffe0e6;color:#8a1030}
 .ol{margin:0;padding:0;list-style:none;font-size:16.5px}
 .ol li{padding:3px 0;display:flex;justify-content:space-between;gap:10px}
 .ol li span:last-child{white-space:nowrap;color:var(--soft)}
-.nota{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#fff3d6,#3a3010);font-size:15px}
-.ot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.ot b{font:400 22px "Yeseva One",serif}
-.ot .btn{width:auto;padding:0 18px;min-height:48px;font-size:16px}
+.kit .ol{font-size:20px}.kit .ol li span:last-child{display:none}
+.nota{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warm);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.acts b{font:400 22px "Yeseva One",serif;margin-right:auto}
+.acts .btn{width:auto;padding:0 14px;min-height:48px;font-size:15.5px;flex:1 1 auto}
 .why{font-size:18px;font-weight:600;margin:2px 0 0}
 .empty{text-align:center;color:var(--soft);padding:30px 10px}
 </style>
-  <section id="pedidos"><div class="feed" id="feed"></div><p class="empty" id="empty" hidden>Todo tranquilo. Los pedidos nuevos aparecen aquí arriba.</p></section>
+  <section id="pedidos" hidden><div class="feed" id="feed"></div></section>
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 30px}
@@ -107,14 +126,24 @@ button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 .leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:12px 0 8px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(6,20,22,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px 24px;animation:up .22s ease}
+.sheet{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px 24px;animation:up .22s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet h3{font-size:28px;margin-bottom:10px}
 .sheet .tot{display:flex;justify-content:space-between;font:400 26px "Yeseva One",serif;margin:14px 0 4px;padding-top:10px;border-top:2px solid var(--line)}
 .sheet .btn{margin-top:10px}
+.ed{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 20px "Work Sans";cursor:pointer}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow select{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px "Work Sans";padding:0 10px}
+.addrow button{width:auto;padding:0 16px;margin:0}
+.sum{display:grid;gap:8px;margin:8px 0}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sum b{font:400 20px "Yeseva One",serif;white-space:nowrap}
+.warn{background:#ffe0e6;color:#8a1030;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
 </style>
   <section id="mesas" hidden>
-    <div class="leg"><span><i style="background:var(--card);border:1px solid var(--line)"></i>Libre</span><span><i style="background:var(--teal)"></i>Con cuenta abierta</span><span><i style="background:var(--red)"></i>Te llama</span></div>
+    <div class="leg"><span><i style="background:var(--card);border:1px solid var(--line)"></i>Libre</span><span><i style="background:var(--teal)"></i>Cuenta abierta</span><span><i style="background:var(--red)"></i>Te llama</span></div>
     <div class="grid" id="grid"></div>
   </section>
 </main>
@@ -122,46 +151,61 @@ button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 
 <script>
 {
-  // ===== DEMOSTRACIÓN: pedidos simulados, no hay base de datos =====
+  // ===== DEMOSTRACIÓN: pedidos simulados, sin base de datos =====
   const CARTA = [['Tostones con mojo', 5.5], ['Yuca frita', 5], ['Croquetas de jamón (6)', 6.5], ['Empanadas cubanas (2)', 6], ['Ropa vieja', 12.5], ['Lechón asado', 13.5],
     ['Picadillo a la habanera', 11], ['Sándwich cubano', 8.5], ['Flan de coco', 4.5], ['Tres leches', 5], ['Mojito', 7], ['Daiquiri', 7], ['Cuba libre', 6.5], ['Café cubano', 1.8], ['Batido de mango', 4], ['Cerveza Cristal', 3]];
+  const EQUIPO = ['Ana', 'Luis', 'Marta'];
   const NOTAS = ['', '', '', 'Sin cebolla, por favor', 'El café al final', 'Uno de los mojitos sin alcohol', 'Para compartir'];
   const MOTIVOS = ['Quiero pedir', 'La cuenta, por favor', 'Necesito ayuda'];
   const NMESAS = 12;
+  const EST = { nuevo: '🆕 Nuevo', cocina: '👨‍🍳 En cocina', listo: '🔔 ¡Listo! Recoger', servido: '✅ Servido' };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   const hora = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const rnd = n => Math.floor(Math.random() * n);
+  const $ = id => document.getElementById(id);
 
-  const mesas = Array.from({ length: NMESAS }, (_, i) => ({ n: i + 1, lineas: [], llama: '' }));
-  const feed = []; let id = 0, pedidosHoy = 0, timer = null, ctx = null, activo = false;
+  let S, yo = '', activo = false, timers = [], ctx = null, tab = 'pedidos';
+  const nuevoTurno = () => ({ inicio: hora(), pedidos: [], llamadas: [], cobrado: 0, mesasCobradas: 0, id: 0, cuentas: Array.from({ length: NMESAS }, () => []), llama: Array(NMESAS).fill('') });
+  S = nuevoTurno();
+  const later = (fn, ms) => timers.push(setTimeout(() => { if (activo) fn(); }, ms));
+  const esCocina = () => yo === 'Cocina';
 
   // ----- sonido y vibración -----
   function beep(tipo) {
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const notas = tipo === 'call' ? [880, 660, 880] : [660, 990];
+      const notas = tipo === 'call' ? [880, 660, 880] : tipo === 'listo' ? [523, 659, 784] : [660, 990];
       notas.forEach((f, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = f; o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
-        const t = ctx.currentTime + i * 0.18; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-        o.start(t); o.stop(t + 0.17);
+        o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        const t = ctx.currentTime + i * 0.17; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        o.start(t); o.stop(t + 0.16);
       });
     } catch (e) {}
     try { navigator.vibrate && navigator.vibrate(tipo === 'call' ? [200, 100, 200, 100, 200] : [180, 80, 180]); } catch (e) {}
   }
 
+  // ----- cuentas de mesa: suma de pedidos no anulados -----
+  const totalPed = p => p.items.reduce((a, [, q, pr]) => a + q * pr, 0);
+  const cuenta = n => S.pedidos.filter(p => p.mesa === n && !p.cobrado);
+  const totalMesa = n => cuenta(n).reduce((a, p) => a + totalPed(p), 0);
+
   // ----- llegada de eventos -----
   function llegaPedido(mesa, items, nota) {
-    const m = mesas[mesa - 1]; if (!m) return;
-    items.forEach(([n, q, p]) => { const l = m.lineas.find(x => x.n === n); l ? l.q += q : m.lineas.push({ n, q, p }); });
-    feed.unshift({ id: ++id, tipo: 'ped', mesa, items, nota, t: hora(), done: false }); pedidosHoy++;
+    const p = { id: ++S.id, mesa, items: items.map(x => [...x]), nota, t: hora(), estado: 'nuevo', quien: '', mod: '', cobrado: false };
+    S.pedidos.unshift(p);
     beep('ped'); render();
+    // Simulación del equipo: a veces un compañero lo coge primero
+    later(() => { if (!p.quien && Math.random() < 0.35) { p.quien = EQUIPO.filter(x => x !== yo)[rnd(2)]; render(); } }, 7000 + rnd(5000));
+    // Simulación de la cocina cuando no la estás mirando tú
+    later(() => { if (!esCocina() && p.estado === 'nuevo') { p.estado = 'cocina'; render(); } }, 9000);
+    later(() => { if (!esCocina() && p.estado === 'cocina') { p.estado = 'listo'; beep('listo'); render(); } }, 26000 + rnd(10000));
   }
   function llegaLlamada(mesa, motivo) {
-    const m = mesas[mesa - 1]; if (!m) return; m.llama = motivo;
-    feed.unshift({ id: ++id, tipo: 'call', mesa, motivo, t: hora(), done: false });
+    S.llama[mesa - 1] = motivo;
+    S.llamadas.unshift({ id: ++S.id, mesa, motivo, t: hora(), quien: '', done: false });
     beep('call'); render();
   }
   function simular() {
@@ -171,9 +215,8 @@ button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
       for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
       llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
     } else llegaLlamada(mesa, MOTIVOS[rnd(MOTIVOS.length)]);
-    timer = setTimeout(simular, 14000 + rnd(9000));
+    later(simular, 15000 + rnd(9000));
   }
-  // Pedidos reales enviados desde la carta abierta en este mismo móvil
   try {
     const bc = new BroadcastChannel('azucar-demo');
     bc.onmessage = ({ data }) => {
@@ -185,64 +228,136 @@ button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
   } catch (e) {}
 
   // ----- pintar -----
-  const total = m => m.lineas.reduce((a, l) => a + l.q * l.p, 0);
-  function render() {
-    const pend = feed.filter(f => !f.done).length;
-    const bP = document.getElementById('bP'); bP.hidden = !pend; bP.textContent = pend;
-    const llaman = mesas.filter(m => m.llama).length;
-    const bM = document.getElementById('bM'); bM.hidden = !llaman; bM.textContent = llaman;
-    const abiertas = mesas.filter(m => m.lineas.length);
-    document.getElementById('sP').textContent = pedidosHoy;
-    document.getElementById('sM').textContent = abiertas.length;
-    document.getElementById('sC').textContent = Math.round(abiertas.reduce((a, m) => a + total(m), 0)) + ' €';
-    document.getElementById('empty').hidden = feed.length > 0 || !activo;
-    document.getElementById('feed').innerHTML = feed.slice(0, 30).map(f => f.tipo === 'ped'
-      ? '<article class="ord' + (f.done ? ' done' : '') + '"><div class="oh"><h3>🍽️ Mesa ' + f.mesa + '</h3><time>' + f.t + '</time></div><ul class="ol">' +
-        f.items.map(([n, q, p]) => '<li><span><b>' + q + ' ×</b> ' + esc(n) + '</span><span>' + eur(q * p) + '</span></li>').join('') + '</ul>' +
-        (f.nota ? '<p class="nota">📝 ' + esc(f.nota) + '</p>' : '') +
-        '<div class="ot"><b>' + eur(f.items.reduce((a, [, q, p]) => a + q * p, 0)) + '</b>' + (f.done ? '<span>✅ Servido</span>' : '<button class="btn b-ok" type="button" data-serv="' + f.id + '">✅ Servido</button>') + '</div></article>'
-      : '<article class="ord call' + (f.done ? ' done' : '') + '"><div class="oh"><h3>🔔 Mesa ' + f.mesa + '</h3><time>' + f.t + '</time></div><p class="why">' + esc(f.motivo) + '</p>' +
-        '<div class="ot"><span></span>' + (f.done ? '<span>✅ Atendida</span>' : '<button class="btn b-red" type="button" data-voy="' + f.id + '">Voy</button>') + '</div></article>').join('');
-    document.getElementById('grid').innerHTML = mesas.map(m => '<button type="button" class="mesa' + (m.llama ? ' ring' : m.lineas.length ? ' open' : '') + '" data-mesa="' + m.n + '"><b>' + m.n + '</b><span>' +
-      (m.llama ? esc(m.llama) : m.lineas.length ? eur(total(m)) : 'Libre') + '</span></button>').join('');
+  const lineas = p => '<ul class="ol">' + p.items.map(([n, q, pr]) => '<li><span><b>' + q + ' ×</b> ' + esc(n) + '</span><span>' + eur(q * pr) + '</span></li>').join('') + '</ul>' + (p.nota ? '<p class="nota">📝 ' + esc(p.nota) + '</p>' : '');
+  const chips = p => '<div class="chips"><span class="chip c-' + p.estado + '">' + EST[p.estado] + '</span>' + (p.quien ? '<span class="chip c-who">🙋 ' + esc(p.quien) + '</span>' : '') + (p.mod ? '<span class="chip c-mod">✏️ Modificado por ' + esc(p.mod) + '</span>' : '') + '</div>';
+
+  const seen = new Set();
+  const fr = k => { if (seen.has(k)) return ''; seen.add(k); return ' fresh'; };
+  function cardSala(p) {
+    let a = '<b>' + eur(totalPed(p)) + '</b>';
+    if (p.estado !== 'servido') {
+      if (!p.quien) a += '<button class="btn b-teal" data-coger="' + p.id + '">🙋 Lo atiendo yo</button>';
+      a += '<button class="btn b-ghost" data-mod="' + p.id + '">✏️ Modificar</button>';
+      if (p.estado === 'listo') a += '<button class="btn b-ok" data-serv="' + p.id + '">🛎️ Llevado a la mesa</button>';
+    }
+    return '<article class="ord st-' + p.estado + fr('s' + p.id) + '"><div class="oh"><h3>🍽️ Mesa ' + p.mesa + '</h3><time>' + p.t + '</time></div>' + chips(p) + lineas(p) + '<div class="acts">' + a + '</div></article>';
+  }
+  function cardCall(c) {
+    return '<article class="ord call' + (c.done ? ' done' : '') + fr('c' + c.id) + '"><div class="oh"><h3>🔔 Mesa ' + c.mesa + '</h3><time>' + c.t + '</time></div><p class="why">' + esc(c.motivo) + '</p>' +
+      '<div class="acts">' + (c.done ? '<span>✅ Atendida por ' + esc(c.quien) + '</span>' : '<button class="btn b-red" data-voy="' + c.id + '">Voy yo</button>') + '</div></article>';
+  }
+  function cardCocina(p) {
+    const b = p.estado === 'nuevo' ? '<button class="btn b-mango" data-coc="' + p.id + '">👨‍🍳 Empezar</button>' : p.estado === 'cocina' ? '<button class="btn b-ok" data-listo="' + p.id + '">✅ ¡Listo! Avisar a sala</button>' : '<span>Esperando a sala' + (p.quien ? ' (' + esc(p.quien) + ')' : '') + '</span>';
+    return '<article class="ord kit st-' + p.estado + fr('k' + p.id) + '"><div class="oh"><h3>Mesa ' + p.mesa + '</h3><time>' + p.t + '</time></div>' + chips(p) + lineas(p) + '<div class="acts">' + b + '</div></article>';
   }
 
-  const sheetbg = document.getElementById('sheetbg'), sheet = document.getElementById('sheet');
+  function render() {
+    if (!activo) return;
+    const top = $('top'); top.classList.toggle('k', esCocina());
+    $('ttl').textContent = esCocina() ? 'Azúcar · Cocina' : 'Azúcar · Sala';
+    $('tabs').hidden = esCocina();
+    const vivos = S.pedidos.filter(p => p.estado !== 'servido');
+    const llaman = S.llamadas.filter(c => !c.done);
+    $('bP').hidden = !(vivos.length + llaman.length); $('bP').textContent = vivos.length + llaman.length;
+    $('bM').hidden = !llaman.length; $('bM').textContent = llaman.length;
+    const abiertas = [...Array(NMESAS).keys()].filter(i => cuenta(i + 1).length);
+    $('stats').innerHTML = esCocina()
+      ? '<div><b>' + S.pedidos.filter(p => p.estado === 'nuevo').length + '</b><span>por empezar</span></div><div><b>' + S.pedidos.filter(p => p.estado === 'cocina').length + '</b><span>en marcha</span></div><div><b>' + S.pedidos.filter(p => p.estado === 'listo').length + '</b><span>listos</span></div>'
+      : '<div><b>' + S.pedidos.length + '</b><span>pedidos</span></div><div><b>' + abiertas.length + '</b><span>mesas abiertas</span></div><div><b>' + Math.round(abiertas.reduce((a, i) => a + totalMesa(i + 1), 0)) + ' €</b><span>en mesas</span></div>';
+    $('pedidos').hidden = !esCocina() && tab !== 'pedidos';
+    $('mesas').hidden = esCocina() || tab !== 'mesas';
+    let h = '';
+    if (esCocina()) {
+      const cola = S.pedidos.filter(p => p.estado === 'nuevo' || p.estado === 'cocina').slice().reverse();
+      const listos = S.pedidos.filter(p => p.estado === 'listo');
+      h = (cola.length ? cola.map(cardCocina).join('') : '<p class="empty">Cocina al día. Los pedidos nuevos aparecen aquí.</p>') + (listos.length ? '<p class="sec-t">Listos, esperando a sala</p>' + listos.map(cardCocina).join('') : '');
+    } else {
+      const listo = S.pedidos.filter(p => p.estado === 'listo');
+      const resto = S.pedidos.filter(p => p.estado !== 'listo').slice(0, 25);
+      const calls = S.llamadas.filter(c => !c.done);
+      h = (listo.length ? '<p class="sec-t">🔔 Listo en cocina: llevar a la mesa</p>' + listo.map(cardSala).join('') : '') +
+        (calls.length ? '<p class="sec-t">Mesas que llaman</p>' + calls.map(cardCall).join('') : '') +
+        (resto.length ? '<p class="sec-t">Pedidos</p>' + resto.map(cardSala).join('') : (!listo.length && !calls.length ? '<p class="empty">Todo tranquilo. Los pedidos nuevos aparecen aquí arriba.</p>' : ''));
+    }
+    $('feed').innerHTML = h;
+    $('grid').innerHTML = [...Array(NMESAS).keys()].map(i => { const n = i + 1, l = S.llama[i], t = totalMesa(n);
+      return '<button type="button" class="mesa' + (l ? ' ring' : t ? ' open' : '') + '" data-mesa="' + n + '"><b>' + n + '</b><span>' + (l ? esc(l) : t ? eur(t) : 'Libre') + '</span></button>'; }).join('');
+  }
+
+  // ----- hojas: mesa, modificar, fin de turno -----
+  const sheetbg = $('sheetbg'), sheet = $('sheet');
+  const open = h => { sheet.innerHTML = h; sheetbg.hidden = false; };
   const close = () => { sheetbg.hidden = true; };
   function verMesa(n) {
-    const m = mesas[n - 1];
-    sheet.innerHTML = '<h3>Mesa ' + n + '</h3>' + (m.llama ? '<p class="nota" style="background:var(--red);color:#fff">🔔 ' + esc(m.llama) + '</p>' : '') +
-      (m.lineas.length ? '<ul class="ol">' + m.lineas.map(l => '<li><span><b>' + l.q + ' ×</b> ' + esc(l.n) + '</span><span>' + eur(l.q * l.p) + '</span></li>').join('') + '</ul><div class="tot"><span>Total cuenta</span><span>' + eur(total(m)) + '</span></div>'
+    const ps = cuenta(n), l = S.llama[n - 1];
+    const all = {}; ps.forEach(p => p.items.forEach(([it, q, pr]) => { all[it] = all[it] || [0, pr]; all[it][0] += q; }));
+    open('<h3>Mesa ' + n + '</h3>' + (l ? '<p class="warn">🔔 ' + esc(l) + '</p>' : '') +
+      (ps.length ? '<ul class="ol">' + Object.entries(all).map(([it, [q, pr]]) => '<li><span><b>' + q + ' ×</b> ' + esc(it) + '</span><span>' + eur(q * pr) + '</span></li>').join('') + '</ul><div class="tot"><span>Total cuenta</span><span>' + eur(totalMesa(n)) + '</span></div>'
         : '<p class="demo" style="text-align:left">Mesa libre: todavía no ha pedido nada.</p>') +
-      (m.llama ? '<button class="btn b-red" type="button" data-atend="' + n + '">Voy a la mesa</button>' : '') +
-      (m.lineas.length ? '<button class="btn b-teal" type="button" data-cobra="' + n + '">💶 Cobrada · liberar mesa</button>' : '') +
-      '<button class="btn b-ghost" type="button" data-x>Cerrar</button>';
-    sheetbg.hidden = false;
+      (l ? '<button class="btn b-red" data-atend="' + n + '">Voy a la mesa</button>' : '') +
+      (ps.length ? '<button class="btn b-teal" data-cobra="' + n + '">💶 Cobrada · liberar mesa</button>' : '') + '<button class="btn b-ghost" data-x>Cerrar</button>');
   }
+  let edit = null;
+  function verEdit() {
+    const p = edit;
+    open('<h3>Modificar · Mesa ' + p.mesa + '</h3>' + (p.estado !== 'nuevo' ? '<p class="warn">La cocina ya lo tiene: al guardar le llega el cambio marcado.</p>' : '') +
+      p.items.map(([n, q], i) => '<div class="ed"><span>' + esc(n) + '</span><div class="qty"><button data-em="' + i + '" aria-label="Quitar uno">−</button><b>' + q + '</b><button data-ep="' + i + '" aria-label="Añadir uno">+</button></div></div>').join('') +
+      '<div class="addrow"><select id="addSel" aria-label="Añadir plato">' + CARTA.map(([n, pr], i) => '<option value="' + i + '">' + esc(n) + ' · ' + eur(pr) + '</option>').join('') + '</select><button class="btn b-ghost" data-eadd>Añadir</button></div>' +
+      '<div class="tot"><span>Total</span><span>' + eur(totalPed(p)) + '</span></div><button class="btn b-teal" data-esave>Guardar cambios</button><button class="btn b-ghost" data-x>Cancelar</button>');
+  }
+  function finTurno(confirmado) {
+    const abiertas = [...Array(NMESAS).keys()].filter(i => cuenta(i + 1).length).map(i => i + 1);
+    const pend = S.pedidos.filter(p => p.estado !== 'servido').length;
+    const porQuien = {}; S.pedidos.forEach(p => { if (p.quien) porQuien[p.quien] = (porQuien[p.quien] || 0) + 1; });
+    const resumen = '<div class="sum"><div><span>Turno</span><b>' + S.inicio + ' – ' + hora() + '</b></div><div><span>Pedidos recibidos</span><b>' + S.pedidos.length + '</b></div><div><span>Mesas cobradas</span><b>' + S.mesasCobradas + '</b></div><div><span>Total cobrado</span><b>' + eur(S.cobrado) + '</b></div>' +
+      Object.entries(porQuien).map(([w, n]) => '<div><span>Pedidos atendidos por ' + esc(w) + '</span><b>' + n + '</b></div>').join('') + '</div>';
+    if (!confirmado) {
+      return open('<h3>Fin de turno</h3>' + ((abiertas.length || pend) ? '<p class="warn">⚠️ ' + (abiertas.length ? 'Mesas sin cobrar: ' + abiertas.join(', ') + '. ' : '') + (pend ? pend + ' pedido(s) sin servir.' : '') + '</p>' : '') + resumen +
+        '<button class="btn b-red" data-endok>Cerrar el turno</button><button class="btn b-ghost" data-x>Seguir trabajando</button><p class="demo">Al cerrar, el dueño recibiría este resumen en su móvil.</p>');
+    }
+    activo = false; timers.forEach(clearTimeout); timers = []; close();
+    ['pedidos', 'mesas', 'stats', 'tabs', 'whoBox'].forEach(x => $(x).hidden = true);
+    $('top').classList.remove('k'); $('ttl').textContent = 'Azúcar · Turno cerrado'; $('sub').textContent = 'Hasta mañana';
+    $('closed').hidden = false;
+    $('closed').innerHTML = '<div class="start"><h2>Turno cerrado</h2><p>Resumen que recibiría el dueño:</p>' + resumen + '<button class="btn b-teal" id="again" type="button">Empezar un turno nuevo</button></div>';
+  }
+
+  // ----- inicio de turno -----
+  $('pick').innerHTML = [...EQUIPO, 'Cocina'].map(n => '<button type="button" ' + (n === 'Cocina' ? 'class="kit" ' : '') + 'data-yo="' + n + '" aria-pressed="false">' + (n === 'Cocina' ? '👨‍🍳 Cocina' : '🙋 ' + n) + '</button>').join('');
+  $('who').innerHTML = [...EQUIPO, 'Cocina'].map(n => '<option value="' + n + '">' + (n === 'Cocina' ? '👨‍🍳 Cocina' : '🙋 ' + n) + '</option>').join('');
+  $('who').addEventListener('change', e => { yo = e.target.value; render(); });
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'go') {
-      activo = true; beep('ped');
-      document.getElementById('start').hidden = true; document.getElementById('stats').hidden = false;
-      document.getElementById('live').classList.remove('off'); document.getElementById('liveTx').textContent = 'Recibiendo';
-      document.getElementById('sub').textContent = 'Turno desde las ' + hora() + ' · demo';
-      render(); timer = setTimeout(simular, 2500); return;
+    const P = id => S.pedidos.find(x => x.id == id);
+    if (b.dataset.yo) { yo = b.dataset.yo; document.querySelectorAll('[data-yo]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('go').disabled = false; return; }
+    if (b.id === 'go' || b.id === 'again') {
+      if (b.id === 'again') { S = nuevoTurno(); $('closed').hidden = true; if (!yo) yo = 'Ana'; }
+      activo = true; beep('ped'); $('start').hidden = true;
+      ['stats', 'pedidos', 'whoBox'].forEach(x => $(x).hidden = false); $('who').value = yo;
+      $('sub').textContent = 'Turno desde las ' + S.inicio + ' · demo';
+      render(); later(simular, 2500); return;
     }
-    if (b.dataset.tab) {
-      document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String(t === b)));
-      document.getElementById('pedidos').hidden = b.dataset.tab !== 'pedidos'; document.getElementById('mesas').hidden = b.dataset.tab !== 'mesas'; return;
-    }
-    if (b.dataset.serv) { const f = feed.find(x => x.id == b.dataset.serv); if (f) f.done = true; return render(); }
-    if (b.dataset.voy) { const f = feed.find(x => x.id == b.dataset.voy); if (f) { f.done = true; mesas[f.mesa - 1].llama = ''; } return render(); }
+    if (b.dataset.tab) { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String(t === b))); return render(); }
+    if (b.dataset.coger) { const p = P(b.dataset.coger); if (p && !p.quien) p.quien = yo; return render(); }
+    if (b.dataset.serv) { const p = P(b.dataset.serv); if (p) { p.estado = 'servido'; p.quien = p.quien || yo; } return render(); }
+    if (b.dataset.coc) { const p = P(b.dataset.coc); if (p) p.estado = 'cocina'; return render(); }
+    if (b.dataset.listo) { const p = P(b.dataset.listo); if (p) { p.estado = 'listo'; beep('listo'); } return render(); }
+    if (b.dataset.voy) { const c = S.llamadas.find(x => x.id == b.dataset.voy); if (c) { c.done = true; c.quien = yo; S.llama[c.mesa - 1] = ''; } return render(); }
     if (b.dataset.mesa) return verMesa(Number(b.dataset.mesa));
-    if (b.dataset.atend) { const n = Number(b.dataset.atend); mesas[n - 1].llama = ''; feed.forEach(f => { if (f.tipo === 'call' && f.mesa === n) f.done = true; }); render(); return verMesa(n); }
-    if (b.dataset.cobra) { const m = mesas[Number(b.dataset.cobra) - 1]; m.lineas = []; m.llama = ''; render(); return close(); }
+    if (b.dataset.atend) { const n = Number(b.dataset.atend); S.llama[n - 1] = ''; S.llamadas.forEach(c => { if (c.mesa === n && !c.done) { c.done = true; c.quien = yo; } }); render(); return verMesa(n); }
+    if (b.dataset.cobra) { const n = Number(b.dataset.cobra); S.cobrado += totalMesa(n); S.mesasCobradas++; cuenta(n).forEach(p => { p.cobrado = true; if (p.estado !== 'servido') p.estado = 'servido'; }); S.llama[n - 1] = ''; render(); return close(); }
+    if (b.dataset.mod) { const p = P(b.dataset.mod); if (!p) return; edit = { ...p, items: p.items.map(x => [...x]), ref: p }; return verEdit(); }
+    if (b.dataset.em) { const i = Number(b.dataset.em); if (--edit.items[i][1] <= 0) edit.items.splice(i, 1); return verEdit(); }
+    if (b.dataset.ep) { edit.items[Number(b.dataset.ep)][1]++; return verEdit(); }
+    if (b.hasAttribute('data-eadd')) { const [n, pr] = CARTA[Number($('addSel').value)]; const x = edit.items.find(y => y[0] === n); x ? x[1]++ : edit.items.push([n, 1, pr]); return verEdit(); }
+    if (b.hasAttribute('data-esave')) { const p = edit.ref; p.items = edit.items; p.mod = yo; if (!p.items.length) p.estado = 'servido'; if (!p.quien) p.quien = yo; close(); return render(); }
+    if (b.id === 'endBtn') return finTurno(false);
+    if (b.hasAttribute('data-endok')) return finTurno(true);
     if (b.hasAttribute('data-x')) return close();
   });
   sheetbg.addEventListener('click', e => { if (e.target === sheetbg) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  render();
 }
 </script>
 </body>
