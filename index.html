@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bella Home · Compra o vende</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida y segura, como una agente que te recibe en la puerta.
+   IDEA: la tarjeta dorada de Bella Home que se abre en dos caminos.
+   PICTURE: la puerta doble (Vender / Comprar) y luego el asistente paso a paso.
+   COLOUR and TYPE: navy de marca, oro de acento; Cormorant títulos, Inter texto.
+   LAYOUT: una columna móvil, botones grandes al pulgar, una pregunta por pantalla. */
+:root{color-scheme:light dark;--navy:#0f2340;--gold:#c8a24a;--gold2:#e7cf8f;--bg:light-dark(#fbf8f1,#0b1628);--card:light-dark(#ffffff,#132a4a);--ink:light-dark(#14213a,#f3eee2);--soft:light-dark(#5a6478,#b9c2d3);--line:light-dark(#e6dcc4,#24406a);--wa:#1f9d55;--sel:light-dark(#0f2340,#c8a24a);--selInk:light-dark(#fff,#14213a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 18px;border-radius:14px;font:600 17px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;width:100%}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#f6f1e4;padding:28px 0 34px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -30% -60% -30%;height:70%;background:radial-gradient(closest-side,rgba(200,162,74,.28),transparent);pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;font:600 14px Inter;color:var(--gold2);flex-wrap:wrap}
+.brand b{font:700 24px "Cormorant Garamond",serif;color:#fff}
+.bella{display:flex;gap:14px;align-items:center;margin:26px 0 18px}
+.avatar{flex:none;width:68px;height:68px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;background:linear-gradient(150deg,#1c3a66,#0f2340);font:700 34px "Cormorant Garamond",serif;color:var(--gold2);box-shadow:0 0 0 6px rgba(200,162,74,.15)}
+.bubble{background:rgba(255,255,255,.08);border:1px solid rgba(231,207,143,.35);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15px}
+.hero h1{font-size:clamp(36px,10vw,50px);color:#fff;margin-bottom:10px}
+.hero p.lead{color:#d6dbe6;margin:0 0 22px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
+.door{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 16px;border-radius:18px;text-decoration:none;min-height:150px}
+.door svg{width:34px;height:34px}
+.door strong{font:700 29px "Cormorant Garamond",serif;line-height:1}
+.door span{font-size:14px;opacity:.85}
+.d-sell{background:linear-gradient(160deg,#e7cf8f,#c8a24a);color:#14213a;box-shadow:0 10px 30px rgba(200,162,74,.35)}
+.d-buy{background:rgba(255,255,255,.07);border:1.5px solid rgba(231,207,143,.55);color:#fff}
+.tag{font:600 12px Inter;background:#14213a;color:var(--gold2);padding:3px 9px;border-radius:99px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><b>Bella Home</b> Inmobiliaria en Castellón</div>
+    <div class="bella">
+      <div class="avatar" aria-hidden="true">B</div>
+      <div class="bubble">¡Hola! Soy <strong>Bella</strong>, la asistente de Bella Home. ¿Qué te trae por aquí?</div>
+    </div>
+    <h1>¿Vendes o compras casa?</h1>
+    <p class="lead">Elige tu camino. En un minuto sabrás qué podemos hacer por ti.</p>
+    <nav class="doors">
+      <a class="door d-sell" href="#vender">
+        <span class="tag">Prioridad hoy</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <strong>Quiero vender</strong>
+        <span>Te atiende Carolina</span>
+      </a>
+      <a class="door d-buy" href="#comprar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+        <strong>Quiero comprar</strong>
+        <span>Mira qué tenemos para ti</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.sec{padding:40px 0;border-bottom:1px solid var(--line)}
+.sec h2{font-size:clamp(32px,8.5vw,42px);margin-bottom:12px}
+.sec .intro{color:var(--soft);margin:0 0 22px}
+.points{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px}
+.points li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.points .ic{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 16px "Cormorant Garamond",serif}
+.points b{display:block}
+.points small{color:var(--soft);font-size:14.5px}
+.gold{background:linear-gradient(160deg,#e7cf8f,#c8a24a);color:#14213a}
+.wa{background:var(--wa);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.stack{display:grid;gap:10px}
+.note{font-size:13.5px;color:var(--soft);margin:12px 0 0;text-align:center}
+</style>
+<section class="sec" id="vender">
+  <div class="wrap">
+    <h2>Es buen momento para vender tu casa.</h2>
+    <p class="intro">Ahora mismo hay muchas personas buscando casa y pocas viviendas en venta. Eso juega a tu favor, si se hace bien.</p>
+    <ul class="points">
+      <li><span class="ic">1</span><div><b>Valoración gratuita y sin compromiso</b><small>Te decimos cuánto vale tu vivienda con datos reales de la zona.</small></div></li>
+      <li><span class="ic">2</span><div><b>Compradores ya filtrados</b><small>Solo enseñamos tu casa a personas que pueden comprar: con dinero o con financiación clara.</small></div></li>
+      <li><span class="ic">3</span><div><b>Una sola persona de principio a fin</b><small>Carolina se ocupa de todo: fotos, vídeo, visitas, negociación y notaría.</small></div></li>
+    </ul>
+    <div class="stack">
+      <a class="btn gold" id="sellWa" href="#" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.2 1.5z"/></svg>
+        Escribe a Carolina
+      </a>
+      <a class="btn ghost" id="sellTel" href="#">Llamar a Carolina · <span id="telTxt"></span></a>
+    </div>
+    <p class="note">Te responde una persona, no un robot. Sin compromiso.</p>
+  </div>
+</section>
+
+<style>
+.wiz{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:8px}
+.prog{display:flex;gap:5px;margin-bottom:18px}
+.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.prog i.on{background:var(--gold)}
+.wiz h3{font-size:28px;margin-bottom:6px}
+.wiz .help{color:var(--soft);font-size:15px;margin:0 0 16px}
+.opts{display:grid;gap:9px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Inter;cursor:pointer;text-align:start}
+.opts button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk)}
+.field{display:grid;gap:6px;margin:14px 0 0}
+.field label{font-weight:600;font-size:15px}
+.field input{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--soft)}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.nav{display:flex;gap:10px;margin-top:18px}
+.nav .btn{min-height:50px;font-size:16px}
+.nav .back{flex:0 0 auto;width:auto;padding:0 18px}
+.btn[disabled]{opacity:.45;cursor:default}
+.err{color:#c0392b;font-size:14px;margin:10px 0 0;min-height:1em}
+.hipo{margin:14px 0 0;padding:14px;border-radius:14px;background:var(--navy);color:#e9edf5;font-size:15px}
+.hipo b{color:var(--gold2)}
+.load{text-align:center;padding:30px 0}
+.load .avatar{margin:0 auto 14px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(200,162,74,.05)}}
+.res{display:grid;gap:14px;margin:16px 0}
+.home{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.ph{position:relative;aspect-ratio:16/10;background:linear-gradient(150deg,#1c3a66,#0f2340);display:grid;place-items:center;color:var(--gold2);font:700 44px "Cormorant Garamond",serif}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .ref{position:absolute;left:10px;top:10px;font:600 12.5px Inter;background:rgba(15,35,64,.85);color:var(--gold2);padding:4px 9px;border-radius:99px}
+.body{padding:14px;display:grid;gap:6px}
+.price{font:700 28px/1 "Cormorant Garamond",serif;white-space:nowrap}
+.home h4{margin:0;font:600 16px/1.3 Inter}
+.home .meta{font-size:14.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12.5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.home .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.home .acts a,.home .acts button{min-height:46px;border-radius:12px;font:600 15px Inter;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.home .acts button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selInk)}
+.near{font-size:12.5px;color:var(--soft)}
+.when{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.when h3{font-size:25px}
+.thanks{text-align:center;padding:16px 0 6px}
+.thanks .avatar{margin:0 auto 14px}
+.thanks h3{font-size:32px;margin-bottom:8px}
+.demo{font-size:12.5px;color:var(--soft);text-align:center;margin:6px 0 0}
+</style>
+<section class="sec" id="comprar">
+  <div class="wrap">
+    <h2>Encuentra tu casa antes que los demás.</h2>
+    <p class="intro">Hay mucha gente buscando y pocas casas. Quien está preparado, compra primero. Cuéntanos qué buscas y te enseñamos lo que encaja.</p>
+    <ul class="points">
+      <li><span class="ic">1</span><div><b>Lo que tenemos, al momento</b><small>Comparamos tu búsqueda con nuestra cartera y te enseñamos lo que encaja.</small></div></li>
+      <li><span class="ic">2</span><div><b>Si no está, lo buscamos</b><small>Carolina recibe tu búsqueda y busca para ti en toda la zona.</small></div></li>
+      <li><span class="ic">3</span><div><b>Te ayudamos con la hipoteca</b><small>Nuestro servicio de intermediación hipotecaria te acompaña con el banco.</small></div></li>
+    </ul>
+    <div class="wiz" id="wiz" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+footer{padding:30px 0 40px;text-align:center;font-size:14px;color:var(--soft)}
+footer b{font:700 22px "Cormorant Garamond",serif;color:var(--ink);display:block}
+</style>
+<footer>
+  <div class="wrap">
+    <b>Bella Home</b>
+    Solo compraventa · Castellón y alrededores<br>
+    <a href="https://bellahome.com.es/" target="_blank" rel="noopener">bellahome.com.es</a>
+  </div>
+</footer>
+
+<script>
+{
+  // ================= CONFIGURACIÓN =================
+    const CAROLINA = '34745042698';   // Carolina
+  const WEBHOOK = 'https://demon8n-n8n.cup5ta.easypanel.host/webhook/bella-cartel';
+  // ==================================================
+
+  const qs = new URLSearchParams(location.search).get('src');
+  const hs = (location.hash.match(/^#src-([\w-]+)/) || [])[1];
+  const srcRaw = (qs || hs || 'cartel').replace(/[^\w-]/g, '').slice(0, 40);
+  const srcTxt = srcRaw.replace(/-/g, ' ');
+  const DEMO = /claude\.ai|claudeusercontent|localhost|^$/.test(location.hostname) || location.protocol === 'file:';
+
+  const wa = (n, t) => 'https://wa.me/' + n + '?text=' + encodeURIComponent(t);
+  const fmtTel = n => '+' + n.slice(0, 2) + ' ' + n.slice(2, 5) + ' ' + n.slice(5, 7) + ' ' + n.slice(7, 9) + ' ' + n.slice(9);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ----- Vender -----
+  document.getElementById('sellWa').href = wa(CAROLINA, 'Hola Carolina, quiero vender mi vivienda y me gustaría una valoración gratuita (vengo del cartel: ' + srcTxt + '). ¿Cuándo podemos hablar?');
+  document.getElementById('sellTel').href = 'tel:+' + CAROLINA;
+  document.getElementById('telTxt').textContent = fmtTel(CAROLINA);
+
+  // ----- Comprar: asistente -----
+  const S = { pago: '', ayuda: '', tipo: '', zonas: [], zonaTxt: '', pres: '', hab: '', nombre: '', tel: '', ok: false, t0: Date.now() };
+  const PAGO = [['contado', 'Al contado'], ['aprobada', 'Con hipoteca aprobada'], ['tramite', 'Hipoteca en trámite'], ['sin', 'Todavía sin hipoteca']];
+  const TIPO = [['piso', 'Piso'], ['casa', 'Casa o chalet'], ['atico', 'Ático'], ['cualquiera', 'Me da igual']];
+  const ZONAS = ['Castellón', 'Vila-real', 'Benicàssim', 'Almassora', 'Borriana', 'Nules', 'Onda', 'La Vall d\'Uixó'];
+  const PRES = [['0-120000', 'Hasta 120.000 €'], ['120000-180000', '120.000 – 180.000 €'], ['180000-250000', '180.000 – 250.000 €'], ['250000-350000', '250.000 – 350.000 €'], ['350000-0', 'Más de 350.000 €']];
+  const HAB = [['1', '1 o más'], ['2', '2 o más'], ['3', '3 o más'], ['4', '4 o más']];
+  const lab = (arr, k) => (arr.find(x => x[0] === k) || [, ''])[1];
+  const needAyuda = () => S.pago === 'tramite' || S.pago === 'sin';
+
+  const steps = () => ['pago', ...(needAyuda() ? ['ayuda'] : []), 'tipo', 'zona', 'pres', 'hab', 'contacto'];
+  let i = 0, results = null;
+  const box = document.getElementById('wiz');
+
+  const opts = (k, arr, two) => '<div class="opts' + (two ? ' two' : '') + '">' + arr.map(([v, t]) =>
+    '<button type="button" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (S[k] === v) + '">' + t + '</button>').join('') + '</div>';
+
+  const VIEW = {
+    pago: () => '<h3>¿Cómo pagarías la vivienda?</h3><p class="help">Así sabemos qué viviendas puedes cerrar antes.</p>' + opts('pago', PAGO),
+    ayuda: () => '<h3>¿Te ayudamos con la hipoteca?</h3><p class="help">Sin hipoteca aprobada, otro comprador puede llegar antes. Nuestro servicio de intermediación hipotecaria busca la mejor opción con los bancos por ti.</p>' + opts('ayuda', [['si', 'Sí, me interesa'], ['no', 'No, gracias']], true),
+    tipo: () => '<h3>¿Qué tipo de vivienda buscas?</h3><p class="help">Elige una opción.</p>' + opts('tipo', TIPO, true),
+    zona: () => '<h3>¿En qué zona?</h3><p class="help">Puedes elegir varias.</p><div class="opts two">' + ZONAS.map(z =>
+      '<button type="button" data-z="' + esc(z) + '" aria-pressed="' + S.zonas.includes(z) + '">' + esc(z) + '</button>').join('') +
+      '</div><div class="field"><label for="zt">Otra zona o barrio</label><input id="zt" maxlength="60" placeholder="Ej.: Grao de Castellón" value="' + esc(S.zonaTxt) + '"></div>',
+    pres: () => '<h3>¿Cuánto quieres gastar?</h3><p class="help">Precio aproximado de la vivienda.</p>' + opts('pres', PRES),
+    hab: () => '<h3>¿Cuántas habitaciones?</h3><p class="help">Como mínimo.</p>' + opts('hab', HAB, true),
+    contacto: () => '<h3>¿A quién se lo enseñamos?</h3><p class="help">Te enseñamos ahora lo que encaja y Carolina te llama cuando tú digas.</p>' +
+      '<div class="field"><label for="nm">Nombre</label><input id="nm" autocomplete="given-name" maxlength="40" value="' + esc(S.nombre) + '"></div>' +
+      '<div class="field"><label for="tl">Teléfono (WhatsApp)</label><input id="tl" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="600 000 000" value="' + esc(S.tel) + '"></div>' +
+      '<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">' +
+      '<label class="check"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>Acepto que Bella Home use estos datos solo para contactarme sobre mi búsqueda.</span></label>' +
+      (S.ayuda === 'si' ? '<div class="hipo"><b>Hipoteca:</b> te llamaremos también para ayudarte a conseguirla. Nada de datos económicos por aquí.</div>' : '')
+  };
+
+  const filled = k => k === 'zona' ? true : k === 'contacto' ? (S.nombre.trim().length > 1 && S.tel.replace(/\D/g, '').length >= 9 && S.ok) : !!S[k];
+
+  function render() {
+    const st = steps(); const k = st[i];
+    const last = i === st.length - 1;
+    box.innerHTML = '<div class="prog">' + st.map((_, j) => '<i class="' + (j <= i ? 'on' : '') + '"></i>').join('') + '</div>' + VIEW[k]() +
+      '<p class="err" id="err"></p><div class="nav">' + (i ? '<button class="btn ghost back" type="button" id="bk">Atrás</button>' : '') +
+      '<button class="btn gold" type="button" id="nx"' + (filled(k) ? '' : ' disabled') + '>' + (last ? 'Ver qué tenéis para mí' : 'Continuar') + '</button></div>';
+  }
+
+  function sync() {
+    const k = steps()[i];
+    if (k === 'zona') S.zonaTxt = (document.getElementById('zt')?.value || '').trim();
+    if (k === 'contacto') {
+      S.nombre = document.getElementById('nm').value; S.tel = document.getElementById('tl').value; S.ok = document.getElementById('ok').checked;
+    }
+    const nx = document.getElementById('nx'); if (nx) nx.disabled = !filled(k);
+  }
+
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !box.contains(b)) return;
+    if (b.dataset.k) {
+      S[b.dataset.k] = b.dataset.v;
+      if (b.dataset.k === 'pago' && !needAyuda()) S.ayuda = '';
+      box.querySelectorAll('[data-k="' + b.dataset.k + '"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      sync(); setTimeout(() => { if (i < steps().length - 1) { i++; render(); } }, 180);
+      return;
+    }
+    if (b.dataset.z) {
+      const z = b.dataset.z; const on = !S.zonas.includes(z);
+      S.zonas = on ? [...S.zonas, z] : S.zonas.filter(x => x !== z);
+      b.setAttribute('aria-pressed', String(on)); return;
+    }
+    if (b.id === 'bk') { sync(); i--; render(); return; }
+    if (b.id === 'nx') { sync(); if (i < steps().length - 1) { i++; render(); } else send(); return; }
+  });
+  box.addEventListener('input', sync);
+  box.addEventListener('change', sync);
+
+  function payload() {
+    const [mn, mx] = S.pres.split('-').map(Number);
+    return {
+      accion: 'buscar', origen: srcRaw, pago: S.pago, ayuda_hipoteca: S.ayuda, tipo: S.tipo, zonas: S.zonas, zona_texto: S.zonaTxt.slice(0, 60),
+      precio_min: mn || 0, precio_max: mx || 0, presupuesto: lab(PRES, S.pres), hab_min: Number(S.hab) || 0,
+      nombre: S.nombre.trim().slice(0, 40), telefono: S.tel.replace(/[^\d+]/g, '').slice(0, 16), hp: document.getElementById('hp')?.value || '', ms: Date.now() - S.t0
+    };
+  }
+
+  // Vista previa en Claude: viviendas de ejemplo
+  const SAMPLE = [
+    { ref: '1049', titulo: 'Piso en venta junto al Hospital Provincial', ciudad: 'Castellón de la Plana', precio: 174000, hab: 3, banos: 1, m2: 116, extras: ['ascensor'], foto: '', url: 'https://bellahome.com.es/', cerca: false },
+    { ref: '1035', titulo: 'Piso en venta en Vila-real', ciudad: 'Villarreal', precio: 180000, hab: 3, banos: 1, m2: 94, extras: ['terraza'], foto: '', url: 'https://bellahome.com.es/', cerca: false }
+  ];
+
+  async function post(body) {
+    if (DEMO) { await new Promise(ok => setTimeout(ok, 800)); return body.accion === 'buscar' ? { ok: true, demo: true, id: 'demo', matches: SAMPLE } : { ok: true }; }
+    try {
+      const res = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return await res.json();
+    } catch (e) { return { ok: false }; }
+  }
+
+  const loading = t => { box.innerHTML = '<div class="load"><div class="avatar" aria-hidden="true">B</div><p>' + t + '</p></div>'; };
+
+  let lastP = null, hora = '';
+  async function send() {
+    lastP = payload();
+    loading('Bella está mirando nuestra cartera…');
+    results = await post(lastP);
+    showResults();
+  }
+
+  const eur = n => n ? Number(n).toLocaleString('es-ES') + ' €' : 'Precio a consultar';
+  const EXTRA = { ascensor: 'Ascensor', garaje: 'Garaje', piscina: 'Piscina', terraza: 'Terraza' };
+  const HORAS = [['Lo antes posible', 'Lo antes posible'], ['Por la mañana (9–14 h)', 'Por la mañana (9–14 h)'], ['Por la tarde (16–20 h)', 'Por la tarde (16–20 h)'], ['otra', 'Otra hora']];
+
+  function showResults() {
+    const p = lastP;
+    const m = (results && results.ok && Array.isArray(results.matches)) ? results.matches.slice(0, 6) : [];
+    const failed = !results || !results.ok;
+    let h = '';
+    if (failed) h += '<h3>Te contactamos enseguida.</h3><p class="help">No hemos podido mirar la cartera en este momento, pero Carolina te llamará. Dinos cuándo te viene bien.</p>';
+    else if (m.length) h += '<h3>' + (m.length === 1 ? 'Tenemos 1 vivienda' : 'Tenemos ' + m.length + ' viviendas') + ' para ti.</h3><p class="help">Pulsa «Me interesa» en las que te gusten y Carolina te llamará para enseñártelas.</p><div class="res">' +
+      m.map(x => {
+        const url = /^https:\/\/bellahome\.com\.es\//.test(x.url) ? x.url : 'https://bellahome.com.es/';
+        const foto = /^https:\/\/fotos\d*\.inmovilla\.com\//.test(x.foto || '') ? x.foto : '';
+        return '<article class="home"><div class="ph">B' + (foto ? '<img src="' + esc(foto) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span class="ref">Ref. ' + esc(x.ref) + '</span></div>' +
+          '<div class="body"><div class="price">' + eur(x.precio) + '</div><h4>' + esc(x.titulo) + '</h4>' +
+          '<div class="meta">' + esc(x.ciudad) + ' · ' + esc(x.hab) + ' hab · ' + esc(x.banos) + ' baños' + (x.m2 ? ' · ' + esc(x.m2) + ' m²' : '') + '</div>' +
+          ((x.extras || []).length ? '<div class="chips">' + x.extras.filter(e => EXTRA[e]).map(e => '<span>' + EXTRA[e] + '</span>').join('') + '</div>' : '') +
+          (x.cerca ? '<div class="near">Un poco por encima de tu presupuesto</div>' : '') +
+          '<div class="acts"><a href="' + esc(url) + '" target="_blank" rel="noopener">Ver fotos</a><button type="button" data-like="' + esc(x.ref) + '" aria-pressed="false">♡ Me interesa</button></div></div></article>';
+      }).join('') + '</div>';
+    else h += '<h3>Ahora mismo no tenemos nada exacto.</h3><p class="help">Carolina buscará viviendas como la tuya en toda la zona. Muchas de las mejores no llegan a los portales.</p>';
+    if (p.ayuda_hipoteca === 'si') h += '<div class="hipo"><b>Hipoteca:</b> en la misma llamada te ayudamos a conseguirla.</div>';
+    h += '<div class="when"><h3>¿Cuándo te llamamos?</h3><p class="help">Elige el momento que mejor te venga.</p>' +
+      '<div class="opts two">' + HORAS.map(([v, t]) => '<button type="button" data-h="' + v + '" aria-pressed="' + (hora === v) + '">' + t + '</button>').join('') + '</div>' +
+      '<div class="field" id="otraBox" hidden><label for="otra">¿Qué día y a qué hora?</label><input id="otra" maxlength="50" placeholder="Ej.: lunes a las 18:00"></div>' +
+      '<p class="err" id="err2"></p><button class="btn gold" type="button" id="enviar" style="margin-top:12px">Enviar</button></div>' +
+      (results && results.demo ? '<p class="demo">Vista previa: viviendas de ejemplo. En el enlace real salen las de Inmovilla, con su foto.</p>' : '');
+    box.innerHTML = h;
+  }
+
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || !box.contains(b)) return;
+    if (b.dataset.like) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '♥ Me interesa' : '♡ Me interesa'; return; }
+    if (b.dataset.h) {
+      hora = b.dataset.h;
+      box.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const ob = document.getElementById('otraBox'); ob.hidden = hora !== 'otra'; if (hora === 'otra') document.getElementById('otra').focus();
+      return;
+    }
+    if (b.id === 'enviar') {
+      const otra = (document.getElementById('otra')?.value || '').trim();
+      const h = hora === 'otra' ? otra : hora;
+      if (!h) { document.getElementById('err2').textContent = 'Elige cuándo te llamamos.'; return; }
+      const interes = [...box.querySelectorAll('[data-like][aria-pressed=true]')].map(x => x.dataset.like);
+      b.disabled = true; b.textContent = 'Enviando…';
+      const r = await post({ accion: 'enviar', id: results && results.id, telefono: lastP.telefono, interes, hora: h.slice(0, 50) });
+      thanks(r && r.ok, h, interes.length);
+    }
+  });
+
+  function thanks(ok, h, n) {
+    const p = lastP; const nombre = esc(p.nombre.split(/\s+/)[0]);
+    const cuando = /^lo antes/i.test(h) ? 'lo antes posible' : esc(h.toLowerCase());
+    box.innerHTML = '<div class="thanks"><div class="avatar" aria-hidden="true">B</div>' +
+      (ok ? '<h3>¡Gracias, ' + nombre + '!</h3><p class="help">Hemos recibido tu solicitud. Carolina te llamará ' + cuando +
+        (n ? ' para hablar de ' + (n === 1 ? 'la vivienda que has marcado' : 'las ' + n + ' viviendas que has marcado') : ' para ayudarte a encontrar tu casa') +
+        (p.ayuda_hipoteca === 'si' ? ' y de cómo conseguir tu hipoteca' : '') + '.</p><p class="help">Te contactaremos al número que nos has dejado.</p>'
+        : '<h3>No se ha podido enviar.</h3><p class="help">Inténtalo otra vez o escríbenos directamente.</p><a class="btn wa" href="' + wa(CAROLINA, 'Hola Carolina, soy ' + p.nombre + '. Busco vivienda y quiero que me llaméis ' + h + '.') + '" target="_blank" rel="noopener">Escribir a Carolina</a>') +
+      '</div><a class="btn ghost" href="https://bellahome.com.es/" target="_blank" rel="noopener" style="margin-top:12px">Ver todas las viviendas</a>';
+  }
+
+  render();
+}
+</script>
+</body>
+</html>
