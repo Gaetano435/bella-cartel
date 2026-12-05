@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",sy
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 a{color:inherit}
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}
-html{scroll-padding-top:70px;scroll-behavior:smooth}
+html{scroll-padding-top:70px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -37,7 +37,7 @@ html{scroll-padding-top:70px;scroll-behavior:smooth}
 .hero h1{font-size:clamp(64px,20vw,104px);margin:2px 0 6px;text-shadow:0 3px 14px rgba(0,0,0,.35)}
 .hero p{margin:0;font-size:16px;max-width:30em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.facts span{font-size:13.5px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);padding:5px 11px;border-radius:99px;backdrop-filter:blur(4px)}
+.facts span{font-size:13.5px;background:rgba(0,20,70,.35);border:1px solid rgba(255,255,255,.4);padding:5px 11px;border-radius:99px}
 </style>
 <header class="hero">
   <svg class="flag" viewBox="0 0 600 400" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
@@ -106,6 +106,23 @@ html{scroll-padding-top:70px;scroll-behavior:smooth}
 .big h3.bt{font:400 26px/1.1 "Yeseva One",serif}.big .tx p{margin:6px 0 0;color:var(--soft);font-size:15px}
 </style>
 <main class="wrap" id="menu"></main>
+
+<style>
+.ico img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,20,22,.88);display:grid;place-items:center;padding:18px;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}}
+.lb .card{width:min(520px,100%);background:var(--card);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lb img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--line)}
+.lb .tx{padding:14px 18px 18px;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.lb h3{font:400 26px/1.1 "Yeseva One",serif}
+.lb p{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+.lb .x{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#173033;font:600 24px/1 "Work Sans";cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lb .x:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+</style>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto del plato">
+  <button class="x" id="lbx" type="button" aria-label="Cerrar">✕</button>
+  <div class="card"><img id="lbi" alt=""><div class="tx"><h3 id="lbn"></h3><div class="pr" id="lbp"></div><p id="lbd"></p></div></div>
+</div>
 
 <style>
 .note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 0}
@@ -198,7 +215,8 @@ footer a{color:var(--pink);font-weight:600}
   // Ilustración siempre; si existe la foto, la tapa
   const thumb = (f, cat) => '<div class="ico c-' + cat + '">' + ICON[cat] + (f ? '<img src="img/' + esc(f) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>';
 
-  document.getElementById('nav').innerHTML = CARTA.map(c => '<a href="#' + c.id + '">' + esc(c.t) + '</a>').join('');
+  const bar = document.getElementById('nav');
+  bar.innerHTML = CARTA.map(c => '<a href="#' + c.id + '">' + esc(c.t) + '</a>').join('');
   document.getElementById('menu').innerHTML = CARTA.map(c =>
     '<section class="cat" id="' + c.id + '"><h2>' + esc(c.t) + '</h2><p class="sub">' + esc(c.s) + '</p><div class="items">' +
     c.items.map(([n, d, p, f, tag, al]) => {
@@ -206,12 +224,34 @@ footer a{color:var(--pink);font-weight:600}
       return '<article class="it">' + thumb(f, c.id) + '<div>' + head + '</div><div class="pr">' + esc(p) + ' €</div></article>';
     }).join('') + '</div></section>').join('');
 
+  bar.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href')); if (!t) return;
+    window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 64, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  // Foto ampliada al tocarla
+  const lb = document.getElementById('lb');
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; };
+  document.getElementById('menu').addEventListener('click', e => {
+    const im = e.target.closest('.ico img'); if (!im) return;
+    const it = im.closest('.it');
+    document.getElementById('lbi').src = im.src;
+    document.getElementById('lbn').textContent = it.querySelector('h3').firstChild.textContent;
+    document.getElementById('lbp').textContent = it.querySelector('.pr').textContent;
+    document.getElementById('lbd').textContent = it.querySelector('p').textContent;
+    lb.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('lbx').focus();
+  });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.id === 'lbx') close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
+
   // Categoría activa en la barra
   const links = [...document.querySelectorAll('.nav a')];
   const io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) {
       links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-      const on = links.find(a => a.classList.contains('on')); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      const on = links.find(a => a.classList.contains('on'));
+      if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
     }
   }, { rootMargin: '-80px 0px -70% 0px' });
   document.querySelectorAll('.cat').forEach(s => io.observe(s));
