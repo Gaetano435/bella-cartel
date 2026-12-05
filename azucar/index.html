@@ -290,6 +290,8 @@ footer a{color:var(--pink);font-weight:600}
   const mesaEl = document.getElementById('mesa'); mesaEl.textContent = 'Mesa ' + mesa; mesaEl.hidden = false;
   document.querySelector('.hero').appendChild(mesaEl);
   const cart = new Map();
+  let bc = null; try { bc = new BroadcastChannel('azucar-demo'); } catch (e) {}
+  const avisa = m => { try { bc && bc.postMessage(m); } catch (e) {} };
   const num = p => Number(String(p).replace(',', '.')) || 0;
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   const sheetbg = document.getElementById('sheetbg'), sheet = document.getElementById('sheet');
@@ -327,6 +329,7 @@ footer a{color:var(--pink);font-weight:600}
     if (b.id === 'send') {
       const nota = (document.getElementById('nota').value || '').trim().slice(0, 140);
       const lista = [...cart].map(([k, x]) => x.q + ' × ' + esc(k)).join('<br>');
+      avisa({ tipo: 'pedido', mesa, nota, items: [...cart].map(([k, x]) => [k, x.q, x.p]) });
       const t = eur(total()); cart.clear(); updDock();
       return openSheet('<div class="done"><div class="ok">✅</div><h3>¡Pedido enviado!</h3><p class="help">La camarera ya lo tiene. Enseguida os lo traemos a la mesa ' + mesa + '.</p></div>' +
         phone('<b style="color:#111;font-size:15px">🍽️ Nuevo pedido · Mesa ' + mesa + ' · ' + hora() + '</b>' + lista + (nota ? '<br><i>Nota: ' + esc(nota) + '</i>' : '') + '<br><b style="color:#111;margin-top:6px">Total: ' + t + '</b>') +
@@ -334,6 +337,7 @@ footer a{color:var(--pink);font-weight:600}
     }
     if (b.dataset.call) {
       const motivo = b.dataset.call;
+      avisa({ tipo: 'llamada', mesa, motivo });
       return openSheet('<div class="done"><div class="ok">🙋</div><h3>¡Aviso enviado!</h3><p class="help">La camarera viene enseguida a la mesa ' + mesa + '.</p></div>' +
         phone('<b style="color:#111;font-size:15px">🔔 Mesa ' + mesa + ' te llama · ' + hora() + '</b>' + esc(motivo)) +
         '<button class="big-btn alt" type="button" data-x>Volver a la carta</button>');

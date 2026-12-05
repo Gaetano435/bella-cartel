@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c5a5e">
+<title>Azúcar · Camarera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo en plena hora punta: clara, grande, sin adornos.
+   IDEA: la libreta de comandas de la camarera, convertida en pantalla que avisa sola.
+   PICTURE: tarjetas de pedido que entran arriba con sonido, y el plano de mesas con su estado.
+   COLOUR and TYPE: turquesa Azúcar, rojo para avisos, mango para lo pendiente; Yeseva One + Work Sans.
+   LAYOUT: una columna, pestañas Pedidos / Mesas, botones de 48 px para usar con una mano. */
+:root{color-scheme:light dark;--teal:#0c5a5e;--red:#cf142b;--mango:#f6b93b;--bg:light-dark(#f4f1ea,#0d2224);--card:light-dark(#fff,#163638);--ink:light-dark(#173033,#f5ece0);--soft:light-dark(#5d6f70,#b4c6c4);--line:light-dark(#e6dccb,#24494b);--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--teal);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;padding-bottom:12px}
+.top h1{font-size:24px}
+.top small{display:block;font:500 13px "Work Sans";opacity:.85}
+.live{display:flex;align-items:center;gap:7px;font:600 13px "Work Sans";background:rgba(255,255,255,.15);padding:6px 11px;border-radius:99px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 0 rgba(124,252,154,.7);animation:pulse 1.6s infinite}
+.live.off .dot{background:#bbb;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(124,252,154,0)}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 10px;max-width:620px;margin:0 auto}
+.tabs button{min-height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 15.5px "Work Sans";cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--teal)}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;margin-left:6px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div><h1>Azúcar · Camarera</h1><small id="sub">Turno sin empezar</small></div>
+    <div class="live off" id="live"><span class="dot"></span><span id="liveTx">En pausa</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="pedidos">Pedidos<span class="badge" id="bP" hidden></span></button>
+    <button role="tab" aria-selected="false" data-tab="mesas">Mesas<span class="badge" id="bM" hidden></span></button>
+  </div>
+</header>
+
+<style>
+.start{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+.start h2{font-size:28px;margin-bottom:6px}
+.start p{color:var(--soft);margin:0 0 14px}
+.btn{min-height:54px;width:100%;border-radius:16px;border:0;font:600 17px "Work Sans";cursor:pointer}
+.b-teal{background:var(--teal);color:#fff}.b-ok{background:var(--ok);color:#fff}.b-red{background:var(--red);color:#fff}.b-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.demo{font-size:12.5px;color:var(--soft);text-align:center;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font:400 24px "Yeseva One",serif;color:var(--teal)}
+.stats span{font-size:12.5px;color:var(--soft)}
+:root[data-theme=dark] .stats b{color:var(--mango)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stats b{color:var(--mango)}}
+</style>
+<main class="wrap">
+  <section class="start" id="start">
+    <h2>¿Empezamos el turno?</h2>
+    <p>Activa el sonido: cada pedido o llamada de una mesa suena y vibra en este móvil.</p>
+    <button class="btn b-teal" id="go" type="button">Empezar turno</button>
+    <p class="demo">Modo demostración: los pedidos son simulados. Si abres la carta en otra pestaña de este mismo móvil y envías un pedido, también llega aquí.</p>
+  </section>
+  <div class="stats" id="stats" hidden><div><b id="sP">0</b><span>pedidos</span></div><div><b id="sM">0</b><span>mesas abiertas</span></div><div><b id="sC">0 €</b><span>en mesas</span></div></div>
+
+<style>
+.feed{display:grid;gap:12px;margin-bottom:30px}
+.ord{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mango);border-radius:18px;padding:14px;animation:in .35s ease}
+.ord.call{border-left-color:var(--red)}
+.ord.done{opacity:.55;border-left-color:var(--ok)}
+@keyframes in{from{transform:translateY(-12px);opacity:0}}
+.oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.oh h3{font-size:24px}
+.oh time{font-size:14px;color:var(--soft);white-space:nowrap}
+.ol{margin:0;padding:0;list-style:none;font-size:16.5px}
+.ol li{padding:3px 0;display:flex;justify-content:space-between;gap:10px}
+.ol li span:last-child{white-space:nowrap;color:var(--soft)}
+.nota{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#fff3d6,#3a3010);font-size:15px}
+.ot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.ot b{font:400 22px "Yeseva One",serif}
+.ot .btn{width:auto;padding:0 18px;min-height:48px;font-size:16px}
+.why{font-size:18px;font-weight:600;margin:2px 0 0}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+</style>
+  <section id="pedidos"><div class="feed" id="feed"></div><p class="empty" id="empty" hidden>Todo tranquilo. Los pedidos nuevos aparecen aquí arriba.</p></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 30px}
+.mesa{min-height:96px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.mesa b{font:400 26px "Yeseva One",serif}
+.mesa span{font-size:13px;color:var(--soft)}
+.mesa.open{background:var(--teal);border-color:var(--teal);color:#fff}.mesa.open span{color:#d6ecea}
+.mesa.ring{background:var(--red);border-color:var(--red);color:#fff;animation:ring 1s infinite}.mesa.ring span{color:#ffe1e5}
+@keyframes ring{50%{transform:scale(1.04)}}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:12px 0 8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(6,20,22,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px 24px;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:28px;margin-bottom:10px}
+.sheet .tot{display:flex;justify-content:space-between;font:400 26px "Yeseva One",serif;margin:14px 0 4px;padding-top:10px;border-top:2px solid var(--line)}
+.sheet .btn{margin-top:10px}
+</style>
+  <section id="mesas" hidden>
+    <div class="leg"><span><i style="background:var(--card);border:1px solid var(--line)"></i>Libre</span><span><i style="background:var(--teal)"></i>Con cuenta abierta</span><span><i style="background:var(--red)"></i>Te llama</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+  // ===== DEMOSTRACIÓN: pedidos simulados, no hay base de datos =====
+  const CARTA = [['Tostones con mojo', 5.5], ['Yuca frita', 5], ['Croquetas de jamón (6)', 6.5], ['Empanadas cubanas (2)', 6], ['Ropa vieja', 12.5], ['Lechón asado', 13.5],
+    ['Picadillo a la habanera', 11], ['Sándwich cubano', 8.5], ['Flan de coco', 4.5], ['Tres leches', 5], ['Mojito', 7], ['Daiquiri', 7], ['Cuba libre', 6.5], ['Café cubano', 1.8], ['Batido de mango', 4], ['Cerveza Cristal', 3]];
+  const NOTAS = ['', '', '', 'Sin cebolla, por favor', 'El café al final', 'Uno de los mojitos sin alcohol', 'Para compartir'];
+  const MOTIVOS = ['Quiero pedir', 'La cuenta, por favor', 'Necesito ayuda'];
+  const NMESAS = 12;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+  const hora = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const rnd = n => Math.floor(Math.random() * n);
+
+  const mesas = Array.from({ length: NMESAS }, (_, i) => ({ n: i + 1, lineas: [], llama: '' }));
+  const feed = []; let id = 0, pedidosHoy = 0, timer = null, ctx = null, activo = false;
+
+  // ----- sonido y vibración -----
+  function beep(tipo) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const notas = tipo === 'call' ? [880, 660, 880] : [660, 990];
+      notas.forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        const t = ctx.currentTime + i * 0.18; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.start(t); o.stop(t + 0.17);
+      });
+    } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate(tipo === 'call' ? [200, 100, 200, 100, 200] : [180, 80, 180]); } catch (e) {}
+  }
+
+  // ----- llegada de eventos -----
+  function llegaPedido(mesa, items, nota) {
+    const m = mesas[mesa - 1]; if (!m) return;
+    items.forEach(([n, q, p]) => { const l = m.lineas.find(x => x.n === n); l ? l.q += q : m.lineas.push({ n, q, p }); });
+    feed.unshift({ id: ++id, tipo: 'ped', mesa, items, nota, t: hora(), done: false }); pedidosHoy++;
+    beep('ped'); render();
+  }
+  function llegaLlamada(mesa, motivo) {
+    const m = mesas[mesa - 1]; if (!m) return; m.llama = motivo;
+    feed.unshift({ id: ++id, tipo: 'call', mesa, motivo, t: hora(), done: false });
+    beep('call'); render();
+  }
+  function simular() {
+    const mesa = 1 + rnd(NMESAS);
+    if (Math.random() < 0.72) {
+      const items = []; const k = 1 + rnd(3);
+      for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
+      llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
+    } else llegaLlamada(mesa, MOTIVOS[rnd(MOTIVOS.length)]);
+    timer = setTimeout(simular, 14000 + rnd(9000));
+  }
+  // Pedidos reales enviados desde la carta abierta en este mismo móvil
+  try {
+    const bc = new BroadcastChannel('azucar-demo');
+    bc.onmessage = ({ data }) => {
+      if (!activo || !data) return;
+      const mesa = Math.min(NMESAS, Math.max(1, Number(data.mesa) || 1));
+      if (data.tipo === 'pedido' && Array.isArray(data.items)) llegaPedido(mesa, data.items.slice(0, 30).map(x => [String(x[0]).slice(0, 60), Number(x[1]) || 1, Number(x[2]) || 0]), String(data.nota || '').slice(0, 140));
+      if (data.tipo === 'llamada') llegaLlamada(mesa, String(data.motivo || 'Te llama').slice(0, 40));
+    };
+  } catch (e) {}
+
+  // ----- pintar -----
+  const total = m => m.lineas.reduce((a, l) => a + l.q * l.p, 0);
+  function render() {
+    const pend = feed.filter(f => !f.done).length;
+    const bP = document.getElementById('bP'); bP.hidden = !pend; bP.textContent = pend;
+    const llaman = mesas.filter(m => m.llama).length;
+    const bM = document.getElementById('bM'); bM.hidden = !llaman; bM.textContent = llaman;
+    const abiertas = mesas.filter(m => m.lineas.length);
+    document.getElementById('sP').textContent = pedidosHoy;
+    document.getElementById('sM').textContent = abiertas.length;
+    document.getElementById('sC').textContent = Math.round(abiertas.reduce((a, m) => a + total(m), 0)) + ' €';
+    document.getElementById('empty').hidden = feed.length > 0 || !activo;
+    document.getElementById('feed').innerHTML = feed.slice(0, 30).map(f => f.tipo === 'ped'
+      ? '<article class="ord' + (f.done ? ' done' : '') + '"><div class="oh"><h3>🍽️ Mesa ' + f.mesa + '</h3><time>' + f.t + '</time></div><ul class="ol">' +
+        f.items.map(([n, q, p]) => '<li><span><b>' + q + ' ×</b> ' + esc(n) + '</span><span>' + eur(q * p) + '</span></li>').join('') + '</ul>' +
+        (f.nota ? '<p class="nota">📝 ' + esc(f.nota) + '</p>' : '') +
+        '<div class="ot"><b>' + eur(f.items.reduce((a, [, q, p]) => a + q * p, 0)) + '</b>' + (f.done ? '<span>✅ Servido</span>' : '<button class="btn b-ok" type="button" data-serv="' + f.id + '">✅ Servido</button>') + '</div></article>'
+      : '<article class="ord call' + (f.done ? ' done' : '') + '"><div class="oh"><h3>🔔 Mesa ' + f.mesa + '</h3><time>' + f.t + '</time></div><p class="why">' + esc(f.motivo) + '</p>' +
+        '<div class="ot"><span></span>' + (f.done ? '<span>✅ Atendida</span>' : '<button class="btn b-red" type="button" data-voy="' + f.id + '">Voy</button>') + '</div></article>').join('');
+    document.getElementById('grid').innerHTML = mesas.map(m => '<button type="button" class="mesa' + (m.llama ? ' ring' : m.lineas.length ? ' open' : '') + '" data-mesa="' + m.n + '"><b>' + m.n + '</b><span>' +
+      (m.llama ? esc(m.llama) : m.lineas.length ? eur(total(m)) : 'Libre') + '</span></button>').join('');
+  }
+
+  const sheetbg = document.getElementById('sheetbg'), sheet = document.getElementById('sheet');
+  const close = () => { sheetbg.hidden = true; };
+  function verMesa(n) {
+    const m = mesas[n - 1];
+    sheet.innerHTML = '<h3>Mesa ' + n + '</h3>' + (m.llama ? '<p class="nota" style="background:var(--red);color:#fff">🔔 ' + esc(m.llama) + '</p>' : '') +
+      (m.lineas.length ? '<ul class="ol">' + m.lineas.map(l => '<li><span><b>' + l.q + ' ×</b> ' + esc(l.n) + '</span><span>' + eur(l.q * l.p) + '</span></li>').join('') + '</ul><div class="tot"><span>Total cuenta</span><span>' + eur(total(m)) + '</span></div>'
+        : '<p class="demo" style="text-align:left">Mesa libre: todavía no ha pedido nada.</p>') +
+      (m.llama ? '<button class="btn b-red" type="button" data-atend="' + n + '">Voy a la mesa</button>' : '') +
+      (m.lineas.length ? '<button class="btn b-teal" type="button" data-cobra="' + n + '">💶 Cobrada · liberar mesa</button>' : '') +
+      '<button class="btn b-ghost" type="button" data-x>Cerrar</button>';
+    sheetbg.hidden = false;
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'go') {
+      activo = true; beep('ped');
+      document.getElementById('start').hidden = true; document.getElementById('stats').hidden = false;
+      document.getElementById('live').classList.remove('off'); document.getElementById('liveTx').textContent = 'Recibiendo';
+      document.getElementById('sub').textContent = 'Turno desde las ' + hora() + ' · demo';
+      render(); timer = setTimeout(simular, 2500); return;
+    }
+    if (b.dataset.tab) {
+      document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String(t === b)));
+      document.getElementById('pedidos').hidden = b.dataset.tab !== 'pedidos'; document.getElementById('mesas').hidden = b.dataset.tab !== 'mesas'; return;
+    }
+    if (b.dataset.serv) { const f = feed.find(x => x.id == b.dataset.serv); if (f) f.done = true; return render(); }
+    if (b.dataset.voy) { const f = feed.find(x => x.id == b.dataset.voy); if (f) { f.done = true; mesas[f.mesa - 1].llama = ''; } return render(); }
+    if (b.dataset.mesa) return verMesa(Number(b.dataset.mesa));
+    if (b.dataset.atend) { const n = Number(b.dataset.atend); mesas[n - 1].llama = ''; feed.forEach(f => { if (f.tipo === 'call' && f.mesa === n) f.done = true; }); render(); return verMesa(n); }
+    if (b.dataset.cobra) { const m = mesas[Number(b.dataset.cobra) - 1]; m.lineas = []; m.llama = ''; render(); return close(); }
+    if (b.hasAttribute('data-x')) return close();
+  });
+  sheetbg.addEventListener('click', e => { if (e.target === sheetbg) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  render();
+}
+</script>
+</body>
+</html>
