@@ -74,6 +74,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .stats b{display:block;font:400 24px "Yeseva One",serif;color:var(--teal)}
 .stats span{font-size:12.5px;color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:10px;margin:-4px 0 14px}
+.ctl span{font:600 13px "Work Sans";color:var(--soft);width:100%}
+.ctl button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Work Sans";cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;background:#173033;color:#fff;padding:12px 16px;border-radius:14px;font:600 15px "Work Sans";box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.pos{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#3b2414;color:#fff;font:600 17px "Work Sans";margin-right:10px;vertical-align:3px}
 </style>
 <main class="wrap">
   <section class="start" id="start">
@@ -81,12 +87,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     <p>Todo el equipo usa esta misma app. Elige quién eres: los pedidos llegan a todos y el primero que pulsa «Lo atiendo yo» se lo queda.</p>
     <div class="pick" id="pick"></div>
     <button class="btn b-teal" id="go" type="button" disabled>Empezar turno</button>
-    <p class="demo">Modo demostración: los pedidos son simulados. Si abres la carta en otra pestaña de este mismo móvil y envías un pedido, también llega aquí.</p>
+    <p class="demo">Modo demostración: tú decides cuándo llega cada pedido con los botones «➕ Pedido» y «🔔 Llamada». Si abres la carta en otra pestaña de este mismo móvil y envías un pedido, también llega aquí.</p>
   </section>
 
   <section id="closed" hidden></section>
 
   <div class="stats" id="stats" hidden></div>
+  <div class="ctl" id="ctl" hidden>
+    <span>Demostración</span>
+    <button type="button" data-sim="ped">➕ Pedido</button>
+    <button type="button" data-sim="call">🔔 Llamada</button>
+    <button type="button" id="autoBtn" aria-pressed="false">▶ Automático</button>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
 
 <style>
 .feed{display:grid;gap:12px;margin-bottom:30px}
@@ -166,11 +179,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
   const rnd = n => Math.floor(Math.random() * n);
   const $ = id => document.getElementById(id);
 
-  let S, yo = '', activo = false, timers = [], ctx = null, tab = 'pedidos';
+  let S, yo = '', activo = false, timers = [], ctx = null, tab = 'pedidos', auto = false;
   const nuevoTurno = () => ({ inicio: hora(), pedidos: [], llamadas: [], cobrado: 0, mesasCobradas: 0, id: 0, cuentas: Array.from({ length: NMESAS }, () => []), llama: Array(NMESAS).fill('') });
   S = nuevoTurno();
   const later = (fn, ms) => timers.push(setTimeout(() => { if (activo) fn(); }, ms));
   const esCocina = () => yo === 'Cocina';
+
+  let tt = null;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 3500); }
+  function simPedido() {
+    const mesa = 1 + rnd(NMESAS); const items = []; const k = 1 + rnd(3);
+    for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
+    llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
+  }
 
   // ----- sonido y vibración -----
   function beep(tipo) {
@@ -195,18 +216,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
   // ----- llegada de eventos -----
   function llegaPedido(mesa, items, nota) {
     const p = { id: ++S.id, mesa, items: items.map(x => [...x]), nota, t: hora(), estado: 'nuevo', quien: '', mod: '', cobrado: false };
-    S.pedidos.unshift(p);
-    beep('ped'); render();
-    // Simulación del equipo: a veces un compañero lo coge primero
-    later(() => { if (!p.quien && Math.random() < 0.35) { p.quien = EQUIPO.filter(x => x !== yo)[rnd(2)]; render(); } }, 7000 + rnd(5000));
-    // Simulación de la cocina cuando no la estás mirando tú
-    later(() => { if (!esCocina() && p.estado === 'nuevo') { p.estado = 'cocina'; render(); } }, 9000);
-    later(() => { if (!esCocina() && p.estado === 'cocina') { p.estado = 'listo'; beep('listo'); render(); } }, 26000 + rnd(10000));
+    S.pedidos.push(p);
+    beep('ped'); toast('🆕 Nuevo pedido · Mesa ' + mesa + (esCocina() ? '' : ' · al final de «Por atender»')); render();
+    if (auto) {
+      // Modo automático: un compañero a veces lo coge, y la cocina avanza sola si no la estás mirando
+      later(() => { if (!p.quien && Math.random() < 0.3) { p.quien = EQUIPO.filter(x => x !== yo)[rnd(2)]; render(); } }, 20000 + rnd(10000));
+      later(() => { if (!esCocina() && p.estado === 'nuevo') { p.estado = 'cocina'; render(); } }, 30000);
+      later(() => { if (!esCocina() && p.estado === 'cocina') { p.estado = 'listo'; beep('listo'); toast('🔔 Listo en cocina · Mesa ' + p.mesa); render(); } }, 75000 + rnd(30000));
+    }
   }
   function llegaLlamada(mesa, motivo) {
     S.llama[mesa - 1] = motivo;
-    S.llamadas.unshift({ id: ++S.id, mesa, motivo, t: hora(), quien: '', done: false });
-    beep('call'); render();
+    S.llamadas.push({ id: ++S.id, mesa, motivo, t: hora(), quien: '', done: false });
+    beep('call'); toast('🔔 Mesa ' + mesa + ' te llama: ' + motivo); render();
   }
   function simular() {
     const mesa = 1 + rnd(NMESAS);
@@ -215,7 +237,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
       for (let i = 0; i < k; i++) { const [n, p] = CARTA[rnd(CARTA.length)]; const q = 1 + rnd(2); const e = items.find(x => x[0] === n); e ? e[1] += q : items.push([n, q, p]); }
       llegaPedido(mesa, items, NOTAS[rnd(NOTAS.length)]);
     } else llegaLlamada(mesa, MOTIVOS[rnd(MOTIVOS.length)]);
-    later(simular, 15000 + rnd(9000));
+    if (auto) later(simular, 60000 + rnd(30000));
   }
   try {
     const bc = new BroadcastChannel('azucar-demo');
@@ -237,6 +259,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     let a = '<b>' + eur(totalPed(p)) + '</b>';
     if (p.estado !== 'servido') {
       if (!p.quien) a += '<button class="btn b-teal" data-coger="' + p.id + '">🙋 Lo atiendo yo</button>';
+      else if (p.quien !== yo) a += '<span class="chip c-who">Lo lleva ' + esc(p.quien) + '</span>';
       a += '<button class="btn b-ghost" data-mod="' + p.id + '">✏️ Modificar</button>';
       if (p.estado === 'listo') a += '<button class="btn b-ok" data-serv="' + p.id + '">🛎️ Llevado a la mesa</button>';
     }
@@ -246,9 +269,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     return '<article class="ord call' + (c.done ? ' done' : '') + fr('c' + c.id) + '"><div class="oh"><h3>🔔 Mesa ' + c.mesa + '</h3><time>' + c.t + '</time></div><p class="why">' + esc(c.motivo) + '</p>' +
       '<div class="acts">' + (c.done ? '<span>✅ Atendida por ' + esc(c.quien) + '</span>' : '<button class="btn b-red" data-voy="' + c.id + '">Voy yo</button>') + '</div></article>';
   }
-  function cardCocina(p) {
+  function cardCocina(p, pos) {
     const b = p.estado === 'nuevo' ? '<button class="btn b-mango" data-coc="' + p.id + '">👨‍🍳 Empezar</button>' : p.estado === 'cocina' ? '<button class="btn b-ok" data-listo="' + p.id + '">✅ ¡Listo! Avisar a sala</button>' : '<span>Esperando a sala' + (p.quien ? ' (' + esc(p.quien) + ')' : '') + '</span>';
-    return '<article class="ord kit st-' + p.estado + fr('k' + p.id) + '"><div class="oh"><h3>Mesa ' + p.mesa + '</h3><time>' + p.t + '</time></div>' + chips(p) + lineas(p) + '<div class="acts">' + b + '</div></article>';
+    return '<article class="ord kit st-' + p.estado + fr('k' + p.id) + '"><div class="oh"><h3>' + (pos ? '<span class="pos">' + pos + '</span>' : '') + 'Mesa ' + p.mesa + '</h3><time>' + p.t + '</time></div>' + chips(p) + lineas(p) + '<div class="acts">' + b + '</div></article>';
   }
 
   function render() {
@@ -268,16 +291,24 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     $('mesas').hidden = esCocina() || tab !== 'mesas';
     let h = '';
     if (esCocina()) {
-      const cola = S.pedidos.filter(p => p.estado === 'nuevo' || p.estado === 'cocina').slice().reverse();
+      const cola = S.pedidos.filter(p => p.estado === 'nuevo' || p.estado === 'cocina');   // orden de llegada: el más antiguo arriba
       const listos = S.pedidos.filter(p => p.estado === 'listo');
-      h = (cola.length ? cola.map(cardCocina).join('') : '<p class="empty">Cocina al día. Los pedidos nuevos aparecen aquí.</p>') + (listos.length ? '<p class="sec-t">Listos, esperando a sala</p>' + listos.map(cardCocina).join('') : '');
+      h = (cola.length ? '<p class="sec-t">En cola por orden de llegada (' + cola.length + ')</p>' + cola.map((p, i) => cardCocina(p, i + 1)).join('') : '<p class="empty">Cocina al día. Los pedidos nuevos se ponen a la cola.</p>') + (listos.length ? '<p class="sec-t">Listos, esperando a sala</p>' + listos.map(cardCocina).join('') : '');
     } else {
-      const listo = S.pedidos.filter(p => p.estado === 'listo');
-      const resto = S.pedidos.filter(p => p.estado !== 'listo').slice(0, 25);
+      const sec = (t, arr, f) => arr.length ? '<p class="sec-t">' + t + ' (' + arr.length + ')</p>' + arr.map(f).join('') : '';
+      const listos = S.pedidos.filter(p => p.estado === 'listo');
       const calls = S.llamadas.filter(c => !c.done);
-      h = (listo.length ? '<p class="sec-t">🔔 Listo en cocina: llevar a la mesa</p>' + listo.map(cardSala).join('') : '') +
-        (calls.length ? '<p class="sec-t">Mesas que llaman</p>' + calls.map(cardCall).join('') : '') +
-        (resto.length ? '<p class="sec-t">Pedidos</p>' + resto.map(cardSala).join('') : (!listo.length && !calls.length ? '<p class="empty">Todo tranquilo. Los pedidos nuevos aparecen aquí arriba.</p>' : ''));
+      const libres = S.pedidos.filter(p => !p.quien && (p.estado === 'nuevo' || p.estado === 'cocina'));
+      const mios = S.pedidos.filter(p => p.quien === yo && (p.estado === 'nuevo' || p.estado === 'cocina'));
+      const otros = S.pedidos.filter(p => p.quien && p.quien !== yo && (p.estado === 'nuevo' || p.estado === 'cocina'));
+      const hechos = S.pedidos.filter(p => p.estado === 'servido').slice(-4).reverse();
+      h = sec('1 · 🔔 Listo en cocina: llevar a la mesa', listos, cardSala) +
+        sec('2 · Mesas que llaman', calls, cardCall) +
+        sec('3 · Por atender (el primero que lo coge)', libres, cardSala) +
+        sec('4 · Mis pedidos en cocina', mios, cardSala) +
+        sec('5 · De mis compañeros', otros, cardSala) +
+        sec('Últimos servidos', hechos, cardSala) +
+        (!listos.length && !calls.length && !libres.length && !mios.length && !otros.length ? '<p class="empty">Todo tranquilo. Los pedidos llegan en orden: los más antiguos arriba, los nuevos se ponen a la cola.</p>' : '');
     }
     $('feed').innerHTML = h;
     $('grid').innerHTML = [...Array(NMESAS).keys()].map(i => { const n = i + 1, l = S.llama[i], t = totalMesa(n);
@@ -316,7 +347,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
         '<button class="btn b-red" data-endok>Cerrar el turno</button><button class="btn b-ghost" data-x>Seguir trabajando</button><p class="demo">Al cerrar, el dueño recibiría este resumen en su móvil.</p>');
     }
     activo = false; timers.forEach(clearTimeout); timers = []; close();
-    ['pedidos', 'mesas', 'stats', 'tabs', 'whoBox'].forEach(x => $(x).hidden = true);
+    ['pedidos', 'mesas', 'stats', 'tabs', 'whoBox', 'ctl'].forEach(x => $(x).hidden = true); auto = false; $('autoBtn').setAttribute('aria-pressed', 'false'); $('autoBtn').textContent = '▶ Automático';
     $('top').classList.remove('k'); $('ttl').textContent = 'Azúcar · Turno cerrado'; $('sub').textContent = 'Hasta mañana';
     $('closed').hidden = false;
     $('closed').innerHTML = '<div class="start"><h2>Turno cerrado</h2><p>Resumen que recibiría el dueño:</p>' + resumen + '<button class="btn b-teal" id="again" type="button">Empezar un turno nuevo</button></div>';
@@ -334,10 +365,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mango);outline
     if (b.id === 'go' || b.id === 'again') {
       if (b.id === 'again') { S = nuevoTurno(); $('closed').hidden = true; if (!yo) yo = 'Ana'; }
       activo = true; beep('ped'); $('start').hidden = true;
-      ['stats', 'pedidos', 'whoBox'].forEach(x => $(x).hidden = false); $('who').value = yo;
+      ['stats', 'pedidos', 'whoBox', 'ctl'].forEach(x => $(x).hidden = false); $('who').value = yo;
       $('sub').textContent = 'Turno desde las ' + S.inicio + ' · demo';
-      render(); later(simular, 2500); return;
+      render(); return;
     }
+    if (b.dataset.sim === 'ped') return simPedido();
+    if (b.dataset.sim === 'call') return llegaLlamada(1 + rnd(NMESAS), MOTIVOS[rnd(MOTIVOS.length)]);
+    if (b.id === 'autoBtn') { auto = !auto; b.setAttribute('aria-pressed', String(auto)); b.textContent = auto ? '⏸ Automático (cada ~1 min)' : '▶ Automático'; if (auto) later(simular, 20000); else { timers.forEach(clearTimeout); timers = []; } return; }
     if (b.dataset.tab) { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String(t === b))); return render(); }
     if (b.dataset.coger) { const p = P(b.dataset.coger); if (p && !p.quien) p.quien = yo; return render(); }
     if (b.dataset.serv) { const p = P(b.dataset.serv); if (p) { p.estado = 'servido'; p.quien = p.quien || yo; } return render(); }
